@@ -539,8 +539,7 @@ Inputs:
 
 Parameters:
 
-- api_id (**OPTIONAL**), octet string. If not supplied it defaults to the
-                     empty octet string ("").
+- api_id, the interface identifier.
 
 
 Outputs:
@@ -661,8 +660,7 @@ Inputs:
 
 Parameters:
 
-- api_id (**OPTIONAL**), octet string. If not supplied it defaults to the
-                     empty octet string ("").
+- api_id, the interface identifier.
 - (octet_point_length, octet_scalar_length), defined by the ciphersuite.
 
 Outputs:
