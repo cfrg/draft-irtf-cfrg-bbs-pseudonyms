@@ -202,7 +202,7 @@ point\_to\_octets\_g1(P) -> ostr, point\_to\_octets\_g2(P) -> ostr
 : returns the canonical representation of the point P for the respective subgroup as an octet string. This operation is also known as serialization.
 
 octets\_to\_point\_g1(ostr) -> P, octets\_to\_point\_g2(ostr) -> P
-: returns the point P for the respective subgroup corresponding to the canonical representation ostr, or INVALID if ostr is not a valid output of the respective point\_to\_octets_g\* function. This operation is also known as deserialization.
+: returns the point P in the respective prime-order subgroup corresponding to the canonical representation ostr, or INVALID. Deserialization follows Section 5.4 of [@!I-D.irtf-cfrg-pairing-friendly-curves], including subgroup validation.
 
 # Conventions and Definitions
 
@@ -477,7 +477,7 @@ Procedure:
 
 This section defines the `ProofGenWithNym` operations, for calculating a BBS proof with a pseudonym. The Blind BBS proof procedure is extended to include a zero-knowledge proof of correctness of the pseudonym value, i.e., that is correctly calculated using the (undisclosed) pseudonym secret (`nym_secrets`), and that is "bound" to the underlying BBS signature (i.e., that the `nym_secrets` value is signed by the Signer).
 
-Validating the proof (see `ProofVerifyWithNym` defined in (#proof-verification-with-pseudonym)), guarantees authenticity and integrity of the header, presentation header and disclosed messages, knowledge of a valid BBS signature as well as correctness and ownership of the pseudonym.
+Validating the proof (see `ProofVerifyWithNym` defined in (#proof-verification-with-pseudonym)), guarantees authenticity and integrity of the header, presentation header and disclosed issuer_messages, knowledge of a valid BBS signature as well as correctness and ownership of the pseudonym.
 
 To support pseudonyms, the `ProofGenWithNym` procedure takes the pseudonym secret `nym_secret`, as well as the context identifier `context_id`, which the pseudonym will be bounded to.
 
@@ -491,7 +491,7 @@ add_zkp_info = {
 ```
 
 ```
-(proof, pseudonym) = ProofGenWithNym(PK,
+(proof, pseudonym, add_zkp_info) = ProofGenWithNym(PK,
                                      signature,
                                      header,
                                      ph,
@@ -581,8 +581,8 @@ Procedure:
 
 1. generators = BBS.create_generators(L + 1, api_id)
 2. blind_generators = BBS.create_generators(M + N + 1, "BLIND_" || api_id)
-3. issuer_scalars = messages_to_scalars(issuer_messages, api_id)
-4. blind_scalars = messages_to_scalars(blind_messages, api_id)
+3. issuer_scalars = Blind.messages_to_scalars(issuer_messages, api_id)
+4. blind_scalars = Blind.messages_to_scalars(blind_messages, api_id)
 5. Let proof_scalars be the concatenation of issuer_scalars,
    the single-element vector (secret_prover_blind,), blind_scalars,
    and nym_secrets, in that order.
@@ -671,20 +671,13 @@ Outputs:
 
 Deserialization:
 
-1. bbs_proof_len = OS2IP(proof[0..7])
-2. undisclosed_msgs_no = (bbs_proof_len
-                           - 3 * octet_point_length
-                           - 4 * octet_scalar_length)
-                           / octet_scalar_length
-3. proof_msgs_no = undisclosed_msgs_no + length(disclosed_messages)
-4. if proof_msgs_no == 0, return INVALID
-5. total_msgs_no = proof_msgs_no - 1 - length_nym_secrets
-6. if issuer_known_messages_no > total_msgs_no, return INVALID
-7. if length(message_disclosures) != total_msgs_no, return INVALID
-8. if the keys of message_disclosures are not exactly the integers
+1. total_msgs_no = length(message_disclosures)
+2. if issuer_known_messages_no > total_msgs_no, return INVALID
+3. if length_nym_secrets < 1, return INVALID
+4. if the keys of message_disclosures are not exactly the integers
    0..total_msgs_no - 1, return INVALID
-9. if any value in message_disclosures is not one of DISCLOSE, HIDE,
-   or COMMIT, return INVALID
+5. if any value in message_disclosures is not one of DISCLOSE,
+   HIDE, or COMMIT, return INVALID
 
 10. let disclosed_indexes be the integers i in 0..total_msgs_no - 1 so
    that message_disclosures[i] = DISCLOSE, in
@@ -698,8 +691,13 @@ Deserialization:
     and i + 1 otherwise.
 14. proof_disclosed_indexes = (proof_index(i) for i in disclosed_indexes)
 15. proof_commitment_indexes = (proof_index(i) for i in commitment_indexes)
+16. if length(proof) < 3 * octet_point_length
+                    + (4 + length_nym_secrets) * octet_scalar_length,
+    return INVALID
 
 
+// The lower bound above limits generator allocation before proof parsing.
+// Exact framing and NARG lengths are checked by the core verifier.
 Procedure:
 
 1. generators = BBS.create_generators(
@@ -708,7 +706,7 @@ Procedure:
       total_msgs_no - issuer_known_messages_no + length_nym_secrets + 1,
       "BLIND_" || api_id)
 
-3. message_scalars = messages_to_scalars(disclosed_messages, api_id)
+3. message_scalars = Blind.messages_to_scalars(disclosed_messages, api_id)
 
 4. result = CoreProofVerifyWithNym(PK,
                                     proof,
@@ -727,197 +725,179 @@ Procedure:
 
 # Core Operations
 
-## Core Proof Generation
+Sigma notation and operations follow [@!I-D.irtf-cfrg-sigma-protocols]. Both core operations use the tag and ciphersuite of (#nym-fiat-shamir), and the commitment extension defined by [@!BlindBBS].
 
-This operations computes a BBS proof and a zero-knowledge proof of correctness of the pseudonym in "parallel" (meaning using common randomness), as to both create a proof that the pseudonym was correctly calculated using an undisclosed value that the Prover knows (i.e., the `nym_secrets` value), but also that this value is "signed" by the BBS signature. As a result, validating the proof guarantees that the pseudonym is correctly computed and that it was computed using the Prover identifier that was included in the BBS signature.
+## Proof Relation {#nym-proof-relation}
+
+The presentation relation `BbsProofWithPseudonym` is the AND composition of `BbsProofWithCommitments` from [@!BlindBBS] followed by the following relation, using the composition convention in the section "Specifying the relation" of [@!I-D.irtf-cfrg-sigma-protocols]:
 
 ```
-(proof, pseudonym, add_zkp_info) = CoreProofGenWithNym(PK,
-                                  signature,
-                                  generators,
-                                  header,
-                                  ph,
-                                  context_id,
-                                  proof_scalars,
-                                  disclosed_indexes,
-                                  commitment_indexes,
-                                  length_nym_secrets,
-                                  api_id)
+Relation PseudonymDerivation(z, OP, Pseudonym):
+  Witness: n_0, ..., n_(V-1)
+  Equations:
+    Pseudonym = n_0 * OP + z * n_1 * OP + ...
+                         + z^(V-1) * n_(V-1) * OP
+```
+
+The signed vector contains `L` scalars, including `secret_prover_blind`, and ends with `V = length_nym_secrets` pseudonym secrets. Of these `L` scalars, `R` are disclosed and `U = L-R` are hidden, with `1 <= V <= U`. The disclosed and commitment indexes **MUST** both lie in `[0, L-V)`. Identify `n_0, ..., n_(V-1)` with the base relation's last `V` hidden-message witnesses `m_j(U-V+1), ..., m_jU`, respectively. Thus `n_k = proof_scalars[L-V+k]`, and no extra witness is introduced.
+
+The combined parameter list is that of `BbsProofWithCommitments` followed by `z, OP, Pseudonym`. Its element and witness orders are those of the base relation, with `OP` and `Pseudonym` appended to the elements. Its equations are those of the base relation, followed by the pseudonym equation. When there are no committed disclosures (`N = 0`), the base relation reduces to `BbsProof`. Together with the pairing check, this proves knowledge of a BBS signature and binds the pseudonym and any disclosed commitments to its signed messages.
+
+## Fiat-Shamir Instantiation {#nym-fiat-shamir}
+
+Both BBS ciphersuites use the **compact** NARG format and `sigma-proofs_Shake128_BLS12381` ciphersuite, including its `Group` codecs.
+
+```
+tag = I2OSP(length(api_id), 8) || api_id
+      || "NYMPROOF_CMPT-with-sigma-proofs_Shake128_BLS12381-"
+      || I2OSP(length(ph), 8) || ph
+      || I2OSP(length(context_id), 8) || context_id
+```
+
+The proof encodes `(Abar, Bbar, D, C_1, ..., C_N)` followed by the NARG string, using `Blind.proof_to_octets`. Its length is `(3 + N) * octet_point_length + (4 + U + N) * octet_scalar_length` octets. The pseudonym is sent separately.
+
+## Core Proof Generation {#core-proof-gen-nym}
+
+```
+[proof, pseudonym, add_zkp_info] = CoreProofGenWithNym(
+                                     PK, signature, generators,
+                                     header, ph, context_id, proof_scalars,
+                                     disclosed_indexes,
+                                     commitment_indexes,
+                                     length_nym_secrets, api_id)
 
 Inputs:
+
+- context_id (**REQUIRED**), an octet string identifying the pseudonym context.
+- length_nym_secrets (**REQUIRED**), the number of trailing pseudonym secrets.
 
 - PK (**REQUIRED**), an octet string of the form outputted by the SkToPk
                  operation.
 - signature (**REQUIRED**), an octet string of the form outputted by the
                         Sign operation.
-- context_id (**REQUIRED**), an octet string, representing the unique proof
-                          Verifier identifier.
-- generators (**REQUIRED**), vector of points in G1.
+- generators (**REQUIRED**), vector of pseudo-random points in G1.
 - header (OPTIONAL), an octet string containing context and application
                      specific information. If not supplied, it defaults
                      to the empty octet string ("").
 - ph (OPTIONAL), an octet string containing the presentation_header. If
                  not supplied, it defaults to the empty octet
                  string ("").
-- proof_scalars (**OPTIONAL**), a vector of scalars representing the
-                              messages. If not supplied, it defaults to
-                              the empty array "()" **MUST** include the
-                              nym_secret scalars as the ending elements.
+- proof_scalars (OPTIONAL), a vector of signed scalars ending with the pseudonym secrets.
+                       If not supplied, it defaults to the empty
+                       array ("()").
 - disclosed_indexes (OPTIONAL), vector of non-negative integers in
                                 ascending order. Indexes of disclosed
-                                messages. If not supplied, it defaults
+                                signed scalars. If not supplied, it defaults
                                 to the empty array ("()").
 - commitment_indexes (OPTIONAL), vector of non-negative integers in
                                  ascending order. Indexes of committed
-                                 messages. If not supplied, it defaults
+                                 signed scalars. If not supplied, it defaults
                                  to the empty array ("()").
-- length_nym_secrets (**REQUIRED**), the length of the nym_secrets vector.
-- api_id (**OPTIONAL**), an octet string. If not supplied it defaults to the
+- api_id (OPTIONAL), an octet string. If not supplied it defaults to the
                      empty octet string ("").
 
 Parameters:
 
 - P1, fixed point of G1, defined by the ciphersuite.
+- rng, a cryptographically secure random number generator.
 - Y_0 and Y_1, fixed points of G1 computed as
   (Y_0, Y_1) = BBS.create_generators(2, "COM_DIS_" || api_id)
 
 Outputs:
 
 - proof, an octet string; or INVALID.
-- pseudonym, the cryptographic pseudonym, an element from the G1 group.
+- pseudonym, a point in G1.
 - add_zkp_info, a structure containing an array of committed message scalars
                 used in committed disclosure, and the array of random scalars
                 used to create the respective commitments.
 
 Deserialization:
 
-1.  signature_result = octets_to_signature(signature)
-2.  if signature_result is INVALID, return INVALID
-3.  (A, e) = signature_result
-
-4.  L = length(proof_scalars) // nym_secrets at the end
-5. if commitment_indexes is not a strictly ascending list of integers
+1. signature_result = BBS.octets_to_signature(signature)
+2. if signature_result is INVALID, return INVALID
+3. (A, e) = signature_result
+4. L = length(proof_scalars)
+5. if length(generators) != L + 1, return INVALID
+6. (Q_1, G_1, ..., G_L) = generators
+7. if commitment_indexes is not a strictly ascending list of integers
     in 0..L - 1, return INVALID
-6. if disclosed_indexes is not a strictly ascending list of integers
+8. if disclosed_indexes is not a strictly ascending list of integers
     in 0..L - 1, return INVALID
-7. if disclosed_indexes and commitment_indexes are not disjoint,
+9. if disclosed_indexes and commitment_indexes are not disjoint,
     return INVALID
-// The following checks that no nym_secrets are revealed or committed
-8. if any i in disclosed_indexes or in commitment_indexes has
-   i >= L - length_nym_secrets, return INVALID
-9.  N = length(commitment_indexes)
-10.  R = length(disclosed_indexes)
-11. U = L - R
-12. (i1, ..., iR) = disclosed_indexes
-13. disclosed_messages = (proof_scalars[i1], ..., proof_scalars[iR])
-14. undisclosed_indexes = (0, 1, ..., L - 1) \ disclosed_indexes
-15. (j1, ..., jU) = undisclosed_indexes
-16. undisclosed_messages = (proof_scalars[j1], ..., proof_scalars[jU])
-
+10. N = length(commitment_indexes)
+11. R = length(disclosed_indexes)
+12. U = L - R
+13. (i1, ..., iR) = disclosed_indexes
+14. (c1, ..., cN) = commitment_indexes
+15. (j1, ..., jU) = (0, 1, ..., L - 1) \ disclosed_indexes
+16. V = length_nym_secrets
+17. if V < 1 or V > U, return INVALID
+18. if any i in disclosed_indexes or commitment_indexes has i >= L - V,
+    return INVALID
 
 Procedure:
 
-//  Get all needed random scalars at once
-1.  all_random_scalars = BBS.calculate_random_scalars(5 + U + 2*N)
-2.  (r1, r2, e~, r1~, r3~, m~_j1, ..., m~_jU, s_1, ..., s_N,
-                            s~_1, ..., s~_N) = all_random_scalars
-3.  init_random_scalars = (r1, r2, e~, r1~, r3~, m~_j1, ..., m~_jU)
-4.  combined_header = header || I2OSP(length_nym_secrets, 8)
+1. combined_header = header || I2OSP(V, 8)
+2. domain = BBS.calculate_domain(PK, (Q_1, G_1, ..., G_L),
+                                                        combined_header, api_id)
+3. B = P1 + domain * Q_1 + proof_scalars[0] * G_1 + ...
+                                           + proof_scalars[L-1] * G_L
+4. (r1, r2) = BBS.calculate_random_scalars(2)
+5. if r2 == 0, return INVALID
+6. r3 = r2^(-1) (mod r)
+7. D = B * r2
+8. Abar = A * (r1 * r2)
+9. Bbar = D * r1 - Abar * e
+10. for P in (Abar, Bbar, D),
+                              if P == Identity_G1, return INVALID
 
-5.  init_res = BBS.ProofInit(PK,
-                             signature_result,
-                             generators,
-                             init_random_scalars,
-                             combined_header,
-                             proof_scalars,
-                             undisclosed_indexes,
-                             api_id)
-6.  if init_res is INVALID, return INVALID
-
-//  Nym scalars are at the end of the proof scalars
-7.  nym_scalars  = proof_scalars[L-length_nym_secrets, L]
-//  Corresponding nym random scalars end of the 5 + U block
-8.  nym_rands = init_random_scalars[5 + U - length_nym_secrets,  5 + U]
-9.  pseudonym_init_res = PseudonymProofInit(
-                                   context_id,
-                                   nym_scalars,
-                                   nym_rands)
-
-10.  if pseudonym_init_res is INVALID, return INVALID
-11.  pseudonym = pseudonym_init_res[0]
-
-// Calculate the commitments and initiate the correctness proof
-
-12.  for i in (1, 2, ..., N):
-13.      idx = commitment_indexes[i]
-14.      C_i = Y_0 * s_i + Y_1 * proof_scalars[idx]
-15.      let k be the integer such that j_k == idx
-16.     C~_i = Y_0 * s~_i + Y_1 * m~_k
-
-17. commitment_init_res = {commitments: (C_1, ..., C_N),
-                           commitments_proofs: (C~_1, ...,C~_N),
-                           commitment_indexes: commitment_indexes}
-
-18.  challenge = ProofWithPseudonymChallengeCalculate(init_res,
-                                                     commitment_init_res,
-                                                     pseudonym_init_res,
-                                                     disclosed_messages,
-                                                     disclosed_indexes,
-                                                     ph, api_id)
-19. if challenge is INVALID, return INVALID
-
-20. bbs_proof = BBS.ProofFinalize(init_res,
-                                  challenge,
-                                  e,
-                                  init_random_scalars,
-                                  undisclosed_messages)
-
-// Finalize the commitment correctness proof
-21. for i in (1, 2, ..., N): s^_i =  s~_i + challenge * s_i
-22. commitments_proof = ((C_1, ..., C_N), (s^_1, ..., s^_N))
-
-23. proof = Blind.proof_to_octets(bbs_proof, commitments_proof)
-24. add_zkp_info = {committed_message_scalars:
-                       (proof_scalars[commitment_indexes[1]], ...,
-                        proof_scalars[commitment_indexes[N]]),
+11. (s_1, ..., s_N) = BBS.calculate_random_scalars(N)
+12. for h in (1, ..., N):
+      C_h = s_h * Y_0 + proof_scalars[c_h] * Y_1
+      if C_h == Identity_G1, return INVALID
+13. OP = hash_to_curve_g1(context_id, api_id)
+14. z = BBS.hash_to_scalar(context_id, api_id || "VECT_NYM_SECRETS")
+15. pseudonym = OP * (proof_scalars[L-V] + z * proof_scalars[L-V+1]
+                             + ... + z^(V-1) * proof_scalars[L-1])
+16. if pseudonym == Identity_G1 or pseudonym == Group.generator(),
+    return INVALID
+17. instance = BbsProofWithPseudonym(
+                    domain, proof_scalars[i1], ..., proof_scalars[iR],
+                    P1, Q_1, G_(i1+1), ..., G_(iR+1),
+                    G_(j1+1), ..., G_(jU+1),
+                    Abar, Bbar, D, Y_0, Y_1, C_1, ..., C_N, z, OP, pseudonym),
+                omitting Y_0 and Y_1 if N = 0
+18. if ValidateInstance(instance) fails, return INVALID
+19. witness = (e, r1, r3, proof_scalars[j1], ..., proof_scalars[jU],
+                                                       s_1, ..., s_N)
+20. narg_string = ProveCompact(tag, instance, witness, rng)
+21. proof = Blind.proof_to_octets(Abar, Bbar, D, (C_1, ..., C_N), narg_string)
+22. add_zkp_info = {committed_message_scalars:
+                                   (proof_scalars[c1], ..., proof_scalars[cN]),
                     commitment_rands: (s_1, ..., s_N)}
-25. return [proof, pseudonym, add_zkp_info]
+23. return [proof, pseudonym, add_zkp_info]
 ```
 
 ## Core Proof Verification
 
-This operation validates a BBS proof that also includes a pseudonym. Validating the proof, other than the correctness and integrity of the revealed messages, the header and the presentation header values, also guarantees that the supplied pseudonym was correctly calculated, i.e., that it was produced using the context identifier and the signed (but undisclosed) Prover's identifier, following the operation defined in (#pseudonym-calculation-procedure).
-
-The operation uses the `BBS.ProofVerifyInit` operation defined [Section 3.7.3](https://www.ietf.org/archive/id/draft-irtf-cfrg-bbs-signatures-07.html#name-proof-verification-initiali) of [@!I-D.irtf-cfrg-bbs-signatures], the `PseudonymProofVerifyInit` operation defined in (#pseudonym-proof-verification-initialization) and the `ProofWithPseudonymChallengeCalculate` operation defined in (#challenge-calculation).
-
 ```
-result = CoreProofVerifyWithNym(PK,
-                                proof,
-                                pseudonym,
-                                context_id,
-                                length_nym_secrets,
-                                generators,
-                                header,
-                                ph,
-                                disclosed_messages,
-                                disclosed_indexes,
-                                proof_commitment_indexes
-                                api_id)
+result = CoreProofVerifyWithNym(PK, proof, pseudonym, context_id,
+                         length_nym_secrets, generators, header, ph,
+                         disclosed_messages, disclosed_indexes,
+                         commitment_indexes, api_id)
 
 Inputs:
 
-- PK (REQUIRED), an octet string of the form outputted by the SkToPk
+- pseudonym (**REQUIRED**), a point in G1.
+- context_id (**REQUIRED**), the pseudonym context as an octet string.
+- length_nym_secrets (**REQUIRED**), the number of trailing pseudonym secrets.
+
+- PK (**REQUIRED**), an octet string of the form outputted by the SkToPk
                  operation.
-- proof (REQUIRED), an octet string of the form outputted by the
+- proof (**REQUIRED**), an octet string of the form outputted by the
                         ProofGen operation.
-- pseudonym (REQUIRED), A point of G1, different from the Identity of
-                        G1, as outputted by the CalculatePseudonym
-                        operation.
-- context_id (REQUIRED), an octet string, representing the unique proof
-                         Verifier identifier.
-- length_nym_secrets (REQUIRED), the length of the nym secrets vector
-                                from the Prover.
-- generators (REQUIRED), vector of pseudo-random points in G1.
+- generators (**REQUIRED**), vector of pseudo-random points in G1.
 - header (OPTIONAL), an optional octet string containing context and
                      application specific information. If not supplied,
                      it defaults to the empty octet string ("").
@@ -950,256 +930,54 @@ Outputs:
 
 Deserialization:
 
-1.  W = BBS.octets_to_pubkey(PK)
-2.  if W is INVALID, return INVALID
-
-3.  proof_res = Blind.octets_to_proof(proof, length(commitment_indexes))
-4.  if proof_res is INVALID, return INVALID
-5.  (bbs_proof_res, commitments_proof_res) = proof_res
-
-6.  (Abar, Bbar, D, e^, r1^, r3^, hats, cp) = bbs_proof_res
-7.  (commitments, commitments_proof) = commitments_proof_res
-
-8.  N = length(commitments)
-9.  if length(commitments_proof) != N, return INVALID
-10. if length(commitment_indexes) != N, return INVALID
-11. U = length(hats)
-12. R = length(disclosed_indexes)
-13. if length(disclosed_messages) != R, return INVALID
-14. L = R + U
-
-15. if commitment_indexes is not a strictly ascending list of integers
+1. W = BBS.octets_to_pubkey(PK)
+2. if W is INVALID, return INVALID
+3. L = length(generators) - 1
+4. if L < 0, return INVALID
+5. (Q_1, G_1, ..., G_L) = generators
+6. N = length(commitment_indexes)
+7. R = length(disclosed_indexes)
+8. if length(disclosed_messages) != R, return INVALID
+9. if commitment_indexes is not a strictly ascending list of integers
     in 0..L - 1, return INVALID
-
-16. if disclosed_indexes is not a strictly ascending list of integers
+10. if disclosed_indexes is not a strictly ascending list of integers
     in 0..L - 1, return INVALID
-
-17. if disclosed_indexes and commitment_indexes are not disjoint,
+11. if disclosed_indexes and commitment_indexes are not disjoint,
     return INVALID
-
-18. if length_nym_secrets < 1 or length_nym_secrets > U, return INVALID
-
-// The nym_secrets occupy the last length_nym_secrets positions and
-// must be neither disclosed nor committed.
-19. if any i in disclosed_indexes or in commitment_indexes has
-    i >= L - length_nym_secrets, return INVALID
-
-
-20. undisclosed_indexes = (0, 1, ..., L - 1) \ disclosed_indexes
-21. (j1, ..., jU) = undisclosed_indexes
-22. (m^_j1, ..., m^_jU) = hats
-23. (C_1, ... C_N) = commitments
-24. (s^_1, ..., s^_N) = commitments_proof
-
-Procedure:
-
-1. combined_header = header || I2OSP(length_nym_secrets, 8)
-2. init_res = BBS.ProofVerifyInit(PK,
-                                  bbs_proof_res,
-                                  generators,
-                                  combined_header,
-                                  disclosed_messages
-                                  disclosed_indexes,
-                                  api_id)
-3.  if init_res is INVALID, return INVALID
-
-4.  for i in (1, 2, ..., N):
-5.      idx = commitment_indexes[i]
-6.      let k be the integer such that j_k == idx
-7.      C^_i = Y_0 * s^_i + Y_1 * m^_k - C_i * cp
-
-8.  commitment_init_res = {commitments: (C_1, ..., C_N),
-                           commitments_proofs: (C^_1, ...,C^_N),
-                           commitment_indexes: commitment_indexes}
-
-9. pseudonym_init_res = PseudonymProofVerifyInit(
-                                        pseudonym,
-                                        context_id,
-                                        hats[-length_nym_secrets],
-                                        cp)
-10. if pseudonym_init_res is INVALID, return INVALID
-
-11. challenge = ProofWithPseudonymChallengeCalculate(init_res,
-                                          commitment_init_res
-                                          pseudonym_init_res,
-                                          disclosed_messages,
-                                          disclosed_indexes,
-                                          ph,
-                                          api_id)
-12. if cp != challenge, return INVALID
-13. if e(Abar, W) * e(Bbar, -BP2) != Identity_GT, return INVALID
-14. return VALID
-```
-
-## Pseudonym Proof Generation Utilities
-
-### Pseudonym Proof Generation Initialization
-
-```
-pseudonym_init_res = PseudonymProofInit(context_id,
-                                            nym_secrets, random_scalars)
-
-Inputs:
-
-- context_id (REQUIRED), an octet string
-- nym_secrets (REQUIRED), a vector of scalars
-- random_scalars (REQUIRED), a vector of scalars
-
-Parameters:
-
-- api_id (**OPTIONAL**), octet string. If not supplied it defaults to the
-                     empty octet string ("").
-
-Outputs:
-
-- a triple of items (element from the G1 group, octet string, element from the G1  group), or INVALID.
+12. U = L - R
+    V = length_nym_secrets
+    if V < 1 or V > U, return INVALID
+    if any i in disclosed_indexes or commitment_indexes has i >= L - V,
+      return INVALID
+    if pseudonym == Identity_G1 or pseudonym == Group.generator(),
+      return INVALID
+13. (i1, ..., iR) = disclosed_indexes
+14. (c1, ..., cN) = commitment_indexes
+15. (j1, ..., jU) = (0, 1, ..., L - 1) \ disclosed_indexes
+16. (msg_i1, ..., msg_iR) = disclosed_messages
+17. proof_res = Blind.octets_to_proof(proof, U, N)
+18. if proof_res is INVALID, return INVALID
+19. (Abar, Bbar, D, commitments, narg_string) = proof_res
+20. (C_1, ..., C_N) = commitments
 
 Procedure:
 
-1.  OP = hash_to_curve_g1(context_id, api_id)
-2.  z = hash_to_scalar(context_id, api_id || 'VECT_NYM_SECRETS')
-
-// Polynomial evaluation over nym_secrets and random_scalars, this can
-// be done in any way desired, e.g., Horner's rule.
-3.  poly_eval_pseudo = nym_secrets[0]
-4.  poly_eval_proof = random_scalars[0]
-5.  z_n = z;
-6.  for(let i = 1; i < nym_secrets.length; i++) {
-        poly_eval_pseudo += nym_secrets[i] * z_n // in scalar field
-        poly_eval_proof += random_scalars[i] * z_n // in scalar field
-        z_n *= z; // in scalar field
-    }
-7.  pseudonym = OP * poly_eval_pseudo // in group G1
-8.  Ut = OP * poly_eval_proof // in group G1
-9.  if pseudonym == Identity_G1 or Ut == Identity_G1, return INVALID
-10. return (pseudonym, context_id, Ut)
-```
-
-### Pseudonym Proof Verification Initialization
-
-```
-pseudonym_init_res = PseudonymProofVerifyInit(pseudonym,
-                                              context_id,
-                                              nym_secret_commitments,
-                                              proof_challenge)
-
-Inputs:
-
-- pseudonym (REQUIRED), an element of the G1 group.
-- context_id (REQUIRED), an octet string.
-- nym_secret_commitments (REQUIRED), a vector of scalar values.
-- proof_challenge (REQUIRED), a scalar value.
-
-Parameters:
-
-- api_id (**OPTIONAL**), octet string. If not supplied it defaults to the
-                     empty octet string ("").
-
-Outputs:
-
-- a triple of items (element from the G1 group, octet string, element from the G1  group), or INVALID.
-
-Procedure:
-
-1. OP = hash_to_curve_g1(context_id, api_id)
-2. z = hash_to_scalar(context_id, api_id || 'VECT_NYM_SECRETS');
-
-// Polynomial evaluation over nym_secret_commitments, this can be
-// done in any way desired, e.g., Horner's rule.
-3. poly_eval_proof = nym_secret_commitments[0]
-4. z_n = z;
-5. for(let i = 1; i < nym_secret_commitments.length; i++) {
-        poly_eval_proof += nym_secret_commitments[i] * z_n // in scalar
-                                                           // field
-        z_n *= z; // in scalar field
-    }
-6. Uv = OP * poly_eval_proof - pseudonym * proof_challenge // in G1
-7. if Uv == Identity_G1, return INVALID
-8. return (pseudonym, context_id, Uv)
-```
-
-# Utility Operations
-
-## Challenge Calculation
-
-```
-challenge = ProofWithPseudonymChallengeCalculate(init_res,
-                                                 commitment_init_res,
-                                                 pseudonym_init_res,
-                                                 disclosed_messages,
-                                                 disclosed_indexes,
-                                                 ph, api_id)
-
-Inputs:
-- init_res (REQUIRED), a ProofInitRes object representing the value
-                       returned after initializing the proof generation
-                       or verification operations.
-- commitment_init_res (REQUIRED), a CommitmentInitRes representing the value
-                                 returned after initializing the commitments
-                                 proof of correctness generation or
-                                 verification.
-- pseudonym_init_res (REQUIRED), vector representing the value returned
-                                 after initializing the pseudonym proof,
-                                 consisting of
-                                 (pseudonym, context_id, Ut).
-- disclosed_messages (OPTIONAL), a vector of scalars representing the
-                                 messages. If not supplied, it defaults
-                                 to the empty array ("()").
-- disclosed_indexes (OPTIONAL), vector of non-negative integers in
-                                ascending order. Indexes of disclosed
-                                messages. If not supplied, it defaults
-                                to the empty array ("()").
-- ph (OPTIONAL), an octet string. If not supplied, it must default to
-                 the empty octet string ("").
-- api_id (OPTIONAL), an octet string. If not supplied it defaults to the
-                     empty octet string ("").
-
-Outputs:
-
-- challenge, a scalar.
-
-Definitions:
-
-1. hash_to_scalar_dst, an octet string representing the domain
-                       separation tag: api_id || "H2S_" where "H2S_" is
-                       an ASCII string comprised of 4 bytes.
-
-Deserialization:
-
-1.  (Abar, Bbar, D, T1, T2, domain) = (init_res.Abar,
-                                       init_res.Bbar,
-                                       init_res.D,
-                                       init_res.T1,
-                                       init_res.T2,
-                                       init_res.domain)
-
-2.  R = length(disclosed_indexes)
-3.  (i1, ..., iR) = disclosed_indexes
-4. if length(disclosed_messages) != R, return INVALID
-5.  (msg_i1, ..., msg_iR) = disclosed_messages
-
-6.  N = length(commitment_init_res.commitments)
-7.  if length(commitment_init_res.commitments_proofs) != N, return INVALID
-8.  if length(commitment_init_res.commitment_indexes) != N, return INVALID
-9.  (C_1, ..., C_N) = commitment_init_res.commitments
-10. (C~_1, ...,C~_N) = commitment_init_res.commitments_proofs
-11. (ci_1, ..., ci_N) = commitment_init_res.commitment_indexes
-12. (pseudonym, context_id, Ut) = pseudonym_init_res
-
-ABORT if:
-
-1. R > 2^64 - 1
-2. length(ph) > 2^64 - 1
-
-Procedure:
-1. c_arr = (R, i1, msg_i1, i2, msg_i2, ..., iR, msg_iR, Abar, Bbar,
-                                   D, T1, T2, pseudonym, Ut, domain)
-2. c_octs = serialize(c_arr)
-3. commitment_arr = (N, ci_1, C_1, C~_1, ..., ci_N, C_N, C~_N)
-4. c_octs = c_octs || BBS.serialize(commitment_arr)
-
-5. c_octs = c_octs || I2OSP(length(ph), 8) || ph
-6. return BBS.hash_to_scalar(c_octs, hash_to_scalar_dst)
+1. combined_header = header || I2OSP(V, 8)
+2. domain = BBS.calculate_domain(PK, (Q_1, G_1, ..., G_L),
+                                                        combined_header, api_id)
+3. OP = hash_to_curve_g1(context_id, api_id)
+4. z = BBS.hash_to_scalar(context_id, api_id || "VECT_NYM_SECRETS")
+5. instance = BbsProofWithPseudonym(
+                    domain, msg_i1, ..., msg_iR,
+                    P1, Q_1, G_(i1+1), ..., G_(iR+1),
+                    G_(j1+1), ..., G_(jU+1),
+                    Abar, Bbar, D, Y_0, Y_1, C_1, ..., C_N, z, OP, pseudonym),
+                omitting Y_0 and Y_1 if N = 0
+6. if ValidateInstance(instance) fails, return INVALID
+7. if VerifyCompact(tag, instance, narg_string) fails or is false,
+                                                     return INVALID
+8. if e(Abar, W) * e(Bbar, -BP2) != Identity_GT, return INVALID
+9. return VALID
 ```
 
 # Privacy Considerations
