@@ -318,8 +318,8 @@ Procedure:
                                   length(committed_message_scalars) + 1,
                                   "BLIND_" || api_id)
 
-4. return Blind.CoreCommit(committed_message_scalars,
-                                               blind_generators, api_id)
+4. return Blind.CoreCommit(blind_generators,
+                                      committed_message_scalars, api_id)
 ```
 
 ### Blind Issuance
