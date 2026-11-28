@@ -364,12 +364,11 @@ Deserialization:
 
 1. L = length(messages)
 
-// calculate the number of blind generators used by the commitment,
-// if any.
+// Calculate the number of committed scalars, including prover_nyms.
 2. M = length(commitment_with_proof)
-3. if M != 0, M = M - octet_point_length - octet_scalar_length
-4. M = M / octet_scalar_length
-5. if M < 0, return INVALID
+3. if M != 0, M = M - octet_point_length - 2 * octet_scalar_length
+4. if M < 0 or M mod octet_scalar_length != 0, return INVALID
+5. M = M / octet_scalar_length
 
 Procedure:
 
