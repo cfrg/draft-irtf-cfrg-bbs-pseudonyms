@@ -529,12 +529,14 @@ Inputs:
                     the set ["HASH", "RAW"], and value the raw
                     individual message octets. If not supplied, it
                     defaults to the empty array "()".
-- issuer_message_disclosures (OPTIONAL), a vector containing values of
-                            DISCLOSE, HIDE or COMMIT.If not supplied, it
-                            defaults to the empty map "{}".
-- blind_message_disclosures (OPTIONAL), a vector containing values of
-                            DISCLOSE, HIDE or COMMIT.If not supplied, it
-                            defaults to the empty map "{}".
+- issuer_message_disclosures (OPTIONAL), a vector of DISCLOSE, HIDE,
+                            or COMMIT values. If omitted, it defaults
+                            to one HIDE entry per message in
+                            issuer_messages.
+- blind_message_disclosures (OPTIONAL), a vector of DISCLOSE, HIDE,
+                            or COMMIT values. If omitted, it defaults
+                            to one HIDE entry per message in
+                            blind_messages.
 - secret_prover_blind (**OPTIONAL**), a scalar value. If not supplied it
                                   defaults to zero "0".
 
@@ -554,7 +556,7 @@ Outputs:
 
 Deserialization:
 
-1. L = length(messages)
+1. L = length(issuer_messages)
 2. if length(issuer_message_disclosures) != L, return INVALID
 3. M = length(blind_messages)
 4. if length(blind_message_disclosures) != M, return INVALID
