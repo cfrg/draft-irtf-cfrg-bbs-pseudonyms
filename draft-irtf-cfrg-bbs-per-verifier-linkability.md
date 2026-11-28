@@ -250,8 +250,8 @@ This document specifies pseudonyms to be BBS Interface specific (see Section TBD
 The following pseudo-code describes how the pseudonym is calculated from the `nym_secrets` held by the Prover and the public context identifier. The pseudonym will be unique for different contexts (e.g., unique Verifier identifiers) and constant under constant inputs (i.e., the same `context_id` and `nym_secrets`). The `context_id` is an octet string representing the unique identifier of the context in which the pseudonym will have the same value. The `nym_secrets` value is a vector of scalars calculated from secret input provided by the Prover and random (but not secret) input provided by the Signer. This will guarantee uniqueness of the `nym_secrets` between different signatures and users.
 
 ```
-OP = hash_to_curve_g1(context_id) // a point in the curve group G1
-z = hash_to_scalar(context_id)
+OP = hash_to_curve_g1(context_id, api_id) // a point in the curve group G1
+z = BBS.hash_to_scalar(context_id, api_id || "VECT_NYM_SECRETS")
 poly = sum i = 0 to N-1 of nym_secrets[i]*z^i // in the scalar field
 pseudonym = OP*poly // in the curve group G1
 ```
