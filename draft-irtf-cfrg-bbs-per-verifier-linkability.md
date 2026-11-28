@@ -280,9 +280,9 @@ The prover create a `prover_nyms` value and keeps it secret. Only sending a comm
 
 ### Blind Commitment
 
-This section will describe the steps with which the Signer will generate a blind signature over an array of messages provided (and committed) by the Prover (`blind_messages`) and a pseudonym secret `prover_nym`, also chosen by the Prover. During signature generation, the Signer will add their own randomness into the pseudonym secret. This will ensure that the pseudonym secret will always be unique, among different signature generation events.
+This section will describe the steps with which the Signer will generate a blind signature over an array of messages provided (and committed) by the Prover (`blind_messages`) and the Prover's secret vector `prover_nyms`. During signature generation, the Signer will add their own randomness into the pseudonym secret. This will ensure that the pseudonym secret will always be unique, among different signature generation events.
 
-Initially, the Prover will chose a set of messages `blind_messages` that they want to be included in the signature, without reveling them to the Signer. They will also choose their part of the pseudonym secret `prover_nym` as a random scalar value.
+Initially, the Prover will chose a set of messages `blind_messages` that they want to be included in the signature, without reveling them to the Signer. They also choose a nonempty vector of random scalars, `prover_nyms`.
 
 ```
 (commitment_with_proof, secret_prover_blind) = CommitWithNym(
@@ -297,16 +297,18 @@ Inputs:
                     the set ["HASH", "RAW"], and value the raw
                     individual message octets. If not supplied, it
                     defaults to the empty array "()".
-- prover_nyms (**REQUIRED**), a vector of random scalar values.
+- prover_nyms (**REQUIRED**), a nonempty vector of random scalars.
 - api_id (**OPTIONAL**), octet string. If not supplied it defaults to the
                      empty octet string ("").
 
 Outputs:
 
-- (commitment_with_proof, secret_prover_blind), a tuple comprising from
-                                                an octet string and a
-                                                random scalar in that
-                                                order.
+- (commitment_with_proof, secret_prover_blind), a tuple containing an
+  octet string and a scalar in that order, or INVALID.
+
+Deserialization:
+
+1. if length(prover_nyms) < 1, return INVALID
 
 Procedure:
 
@@ -341,13 +343,8 @@ Inputs:
                  operation.
 - PK (**REQUIRED**), an octet string of the form outputted by SkToPk
                  provided the above SK as input.
-- commitment_with_proof (**OPTIONAL**), an octet string, representing a
-                                    serialized commitment and
-                                    commitment_proof, as the first
-                                    element outputted by the
-                                    CommitWithNym operation. If not
-                                    supplied, it defaults to the empty
-                                    string ("").
+- commitment_with_proof (**REQUIRED**), the serialized commitment and
+                                    proof returned by CommitWithNym.
 - length_nym_secrets (**REQUIRED**), the length of the prover_nyms secret
                                 vector.
 - signer_nym_entropy (**REQUIRED**), a scalar value.
@@ -366,9 +363,10 @@ Deserialization:
 
 // Calculate the number of committed scalars, including prover_nyms.
 2. M = length(commitment_with_proof)
-3. if M != 0, M = M - octet_point_length - 2 * octet_scalar_length
+3. M = M - octet_point_length - 2 * octet_scalar_length
 4. if M < 0 or M mod octet_scalar_length != 0, return INVALID
 5. M = M / octet_scalar_length
+6. if length_nym_secrets < 1 or length_nym_secrets > M, return INVALID
 
 Procedure:
 
@@ -428,7 +426,7 @@ Inputs:
                     the set ["HASH", "RAW"], and value the raw
                     individual message octets. If not supplied, it
                     defaults to the empty array "()".
-- prover_nyms (**REQUIRED**), a vector of scalar values.
+- prover_nyms (**REQUIRED**), a nonempty vector of scalars.
 - signer_nym_entropy (**OPTIONAL**), a scalar value. If not supplied, it
                                  defaults to the zero scalar (0).
 - secret_prover_blind (**OPTIONAL**), a scalar value. If not supplied it
@@ -443,6 +441,7 @@ Deserialization:
 1. L = length(messages)
 2. M = length(blind_messages)
 3. N = length(prover_nyms)
+4. if N < 1, return INVALID
 
 
 Procedure:
