@@ -312,7 +312,8 @@ Procedure:
 
 1. committed_message_scalars = Blind.messages_to_scalars(
                                              blind_messages, api_id)
-2. committed_message_scalars.append(prover_nyms)
+2. Append each scalar in prover_nyms to committed_message_scalars,
+   in order.
 
 3. blind_generators = BBS.create_generators(
                                   length(committed_message_scalars) + 1,
@@ -455,13 +456,14 @@ Procedure:
 4. blind_message_scalars = Blind.messages_to_scalars(blind_messages,
                     api_id)
 
-5. proof_scalars = signer_scalars.append(secret_prover_blind)
-                                          .append(blind_message_scalars)
+5. Let proof_scalars be the concatenation of signer_scalars,
+   the single-element vector (secret_prover_blind,), and
+   blind_message_scalars, in that order.
 
-6. nym_secrets = prover_nym.copy()
+6. nym_secrets = prover_nyms.copy()
 // The following addition is in the scalar field
 7. nym_secrets[-1] = prover_nyms[-1] + signer_nym_entropy
-8. proof_scalars.append(nym_secrets)
+8. Append each scalar in nym_secrets to proof_scalars, in order.
 9. combined_header = header || I2OSP(N, 8)
 10. res = BBS.CoreVerify(PK,
                         signature,
@@ -581,9 +583,9 @@ Procedure:
 2. blind_generators = BBS.create_generators(M + N + 1, "BLIND_" || api_id)
 3. issuer_scalars = messages_to_scalars(issuer_messages, api_id)
 4. blind_scalars = messages_to_scalars(blind_messages, api_id)
-5. proof_scalars = issuer_scalars.append(secret_prover_blind)
-                                          .append(blind_scalars)
-                                          .append(nym_secrets)
+5. Let proof_scalars be the concatenation of issuer_scalars,
+   the single-element vector (secret_prover_blind,), blind_scalars,
+   and nym_secrets, in that order.
 
 6. proof_disclosed_indexes = [] // empty array
 7. proof_commitment_indexes = [] // empty array
