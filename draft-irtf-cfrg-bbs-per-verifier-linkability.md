@@ -250,8 +250,8 @@ This document specifies pseudonyms to be BBS Interface specific (see Section TBD
 The following pseudo-code describes how the pseudonym is calculated from the `nym_secrets` held by the Prover and the public context identifier. The pseudonym will be unique for different contexts (e.g., unique Verifier identifiers) and constant under constant inputs (i.e., the same `context_id` and `nym_secrets`). The `context_id` is an octet string representing the unique identifier of the context in which the pseudonym will have the same value. The `nym_secrets` value is a vector of scalars calculated from secret input provided by the Prover and random (but not secret) input provided by the Signer. This will guarantee uniqueness of the `nym_secrets` between different signatures and users.
 
 ```
-OP = hash_to_curve_g1(context_id) // a point in the curve group G1
-z = hash_to_scalar(context_id)
+OP = hash_to_curve_g1(context_id, api_id) // a point in the curve group G1
+z = BBS.hash_to_scalar(context_id, api_id || "VECT_NYM_SECRETS")
 poly = sum i = 0 to N-1 of nym_secrets[i]*z^i // in the scalar field
 pseudonym = OP*poly // in the curve group G1
 ```
@@ -280,9 +280,9 @@ The prover create a `prover_nyms` value and keeps it secret. Only sending a comm
 
 ### Blind Commitment
 
-This section will describe the steps with which the Signer will generate a blind signature over an array of messages provided (and committed) by the Prover (`blind_messages`) and a pseudonym secret `prover_nym`, also chosen by the Prover. During signature generation, the Signer will add their own randomness into the pseudonym secret. This will ensure that the pseudonym secret will always be unique, among different signature generation events.
+This section will describe the steps with which the Signer will generate a blind signature over an array of messages provided (and committed) by the Prover (`blind_messages`) and the Prover's secret vector `prover_nyms`. During signature generation, the Signer will add their own randomness into the pseudonym secret. This will ensure that the pseudonym secret will always be unique, among different signature generation events.
 
-Initially, the Prover will chose a set of messages `blind_messages` that they want to be included in the signature, without reveling them to the Signer. They will also choose their part of the pseudonym secret `prover_nym` as a random scalar value.
+Initially, the Prover will chose a set of messages `blind_messages` that they want to be included in the signature, without reveling them to the Signer. They also choose a nonempty vector of random scalars, `prover_nyms`.
 
 ```
 (commitment_with_proof, secret_prover_blind) = CommitWithNym(
@@ -297,41 +297,44 @@ Inputs:
                     the set ["HASH", "RAW"], and value the raw
                     individual message octets. If not supplied, it
                     defaults to the empty array "()".
-- prover_nyms (**REQUIRED**), a vector of random scalar values.
+- prover_nyms (**REQUIRED**), a nonempty vector of random scalars.
 - api_id (**OPTIONAL**), octet string. If not supplied it defaults to the
                      empty octet string ("").
 
 Outputs:
 
-- (commitment_with_proof, secret_prover_blind), a tuple comprising from
-                                                an octet string and a
-                                                random scalar in that
-                                                order.
+- (commitment_with_proof, secret_prover_blind), a tuple containing an
+  octet string and a scalar in that order, or INVALID.
+
+Deserialization:
+
+1. if length(prover_nyms) < 1, return INVALID
 
 Procedure:
 
 1. committed_message_scalars = Blind.messages_to_scalars(
                                              blind_messages, api_id)
-2. committed_message_scalars.append(prover_nyms)
+2. Append each scalar in prover_nyms to committed_message_scalars,
+   in order.
 
 3. blind_generators = BBS.create_generators(
                                   length(committed_message_scalars) + 1,
                                   "BLIND_" || api_id)
 
-4. return Blind.CoreCommit(committed_message_scalars,
-                                               blind_generators, api_id)
+4. return Blind.CoreCommit(blind_generators,
+                                      committed_message_scalars, api_id)
 ```
 
 ### Blind Issuance
 
-The Signer generate a signature from a secret key (SK), the commitment with proof, the length_nym_vector, the signer_nym_entropy and optionally over a `header` and vector of `messages` using
+The Signer generate a signature from a secret key (SK), the commitment with proof, the length_nym_secrets, the signer_nym_entropy and optionally over a `header` and vector of `messages` using
 the BlindSignWithNym procedure shown below. The length of the nym vector parameter **MUST** be furnished by the prover along with the commitment with proof. See the security considerations section for the need for this parameter.
 
 Typically the signer_nym_entropy will be a fresh random scalar, however in the case of
 "reissue" of a signature for a prover who wants to keep their same pseudonymous identity this value can be reused for the same prover if desired.
 
 ```
-BlindSignWithNym(SK, PK, commitment_with_proof, length_nym_vector,
+BlindSignWithNym(SK, PK, commitment_with_proof, length_nym_secrets,
                  signer_nym_entropy, header, messages)
 
 Inputs:
@@ -340,14 +343,9 @@ Inputs:
                  operation.
 - PK (**REQUIRED**), an octet string of the form outputted by SkToPk
                  provided the above SK as input.
-- commitment_with_proof (**OPTIONAL**), an octet string, representing a
-                                    serialized commitment and
-                                    commitment_proof, as the first
-                                    element outputted by the
-                                    CommitWithNym operation. If not
-                                    supplied, it defaults to the empty
-                                    string ("").
-- length_nym_vector (**REQUIRED**), the length of the prover_nyms secret
+- commitment_with_proof (**REQUIRED**), the serialized commitment and
+                                    proof returned by CommitWithNym.
+- length_nym_secrets (**REQUIRED**), the length of the prover_nyms secret
                                 vector.
 - signer_nym_entropy (**REQUIRED**), a scalar value.
 - header (**OPTIONAL**), an octet string containing context and application
@@ -363,12 +361,12 @@ Deserialization:
 
 1. L = length(messages)
 
-// calculate the number of blind generators used by the commitment,
-// if any.
+// Calculate the number of committed scalars, including prover_nyms.
 2. M = length(commitment_with_proof)
-3. if M != 0, M = M - octet_point_length - octet_scalar_length
-4. M = M / octet_scalar_length
-5. if M < 0, return INVALID
+3. M = M - octet_point_length - 2 * octet_scalar_length
+4. if M < 0 or M mod octet_scalar_length != 0, return INVALID
+5. M = M / octet_scalar_length
+6. if length_nym_secrets < 1 or length_nym_secrets > M, return INVALID
 
 Procedure:
 
@@ -381,7 +379,7 @@ Procedure:
 
 5.  message_scalars = Blind.messages_to_scalars(messages, api_id)
 
-6. combined_header = header || I2OSP(length_nym_vector, 8)
+6. combined_header = header || I2OSP(length_nym_secrets, 8)
 7.  res = Blind.B_calculate(PK, generators, blind_generators, commitment,
                                 message_scalars, combined_header, api_id)
 8.  if res is INVALID, return INVALID
@@ -428,7 +426,7 @@ Inputs:
                     the set ["HASH", "RAW"], and value the raw
                     individual message octets. If not supplied, it
                     defaults to the empty array "()".
-- prover_nyms (**REQUIRED**), a vector of scalar values.
+- prover_nyms (**REQUIRED**), a nonempty vector of scalars.
 - signer_nym_entropy (**OPTIONAL**), a scalar value. If not supplied, it
                                  defaults to the zero scalar (0).
 - secret_prover_blind (**OPTIONAL**), a scalar value. If not supplied it
@@ -443,6 +441,7 @@ Deserialization:
 1. L = length(messages)
 2. M = length(blind_messages)
 3. N = length(prover_nyms)
+4. if N < 1, return INVALID
 
 
 Procedure:
@@ -455,13 +454,14 @@ Procedure:
 4. blind_message_scalars = Blind.messages_to_scalars(blind_messages,
                     api_id)
 
-5. proof_scalars = signer_scalars.append(secret_prover_blind)
-                                          .append(blind_message_scalars)
+5. Let proof_scalars be the concatenation of signer_scalars,
+   the single-element vector (secret_prover_blind,), and
+   blind_message_scalars, in that order.
 
-6. nym_secrets = prover_nym.copy()
+6. nym_secrets = prover_nyms.copy()
 // The following addition is in the scalar field
 7. nym_secrets[-1] = prover_nyms[-1] + signer_nym_entropy
-8. proof_scalars.append(nym_secrets)
+8. Append each scalar in nym_secrets to proof_scalars, in order.
 9. combined_header = header || I2OSP(N, 8)
 10. res = BBS.CoreVerify(PK,
                         signature,
@@ -527,20 +527,21 @@ Inputs:
                     the set ["HASH", "RAW"], and value the raw
                     individual message octets. If not supplied, it
                     defaults to the empty array "()".
-- issuer_message_disclosures (OPTIONAL), a vector containing values of
-                            DISCLOSE, HIDE or COMMIT.If not supplied, it
-                            defaults to the empty map "{}".
-- blind_message_disclosures (OPTIONAL), a vector containing values of
-                            DISCLOSE, HIDE or COMMIT.If not supplied, it
-                            defaults to the empty map "{}".
+- issuer_message_disclosures (OPTIONAL), a vector of DISCLOSE, HIDE,
+                            or COMMIT values. If omitted, it defaults
+                            to one HIDE entry per message in
+                            issuer_messages.
+- blind_message_disclosures (OPTIONAL), a vector of DISCLOSE, HIDE,
+                            or COMMIT values. If omitted, it defaults
+                            to one HIDE entry per message in
+                            blind_messages.
 - secret_prover_blind (**OPTIONAL**), a scalar value. If not supplied it
                                   defaults to zero "0".
 
 
 Parameters:
 
-- api_id (**OPTIONAL**), octet string. If not supplied it defaults to the
-                     empty octet string ("").
+- api_id, the interface identifier.
 
 
 Outputs:
@@ -553,7 +554,7 @@ Outputs:
 
 Deserialization:
 
-1. L = length(messages)
+1. L = length(issuer_messages)
 2. if length(issuer_message_disclosures) != L, return INVALID
 3. M = length(blind_messages)
 4. if length(blind_message_disclosures) != M, return INVALID
@@ -582,9 +583,9 @@ Procedure:
 2. blind_generators = BBS.create_generators(M + N + 1, "BLIND_" || api_id)
 3. issuer_scalars = messages_to_scalars(issuer_messages, api_id)
 4. blind_scalars = messages_to_scalars(blind_messages, api_id)
-5. proof_scalars = issuer_scalars.append(secret_prover_blind)
-                                          .append(blind_scalars)
-                                          .append(nym_secrets)
+5. Let proof_scalars be the concatenation of issuer_scalars,
+   the single-element vector (secret_prover_blind,), blind_scalars,
+   and nym_secrets, in that order.
 
 6. proof_disclosed_indexes = [] // empty array
 7. proof_commitment_indexes = [] // empty array
@@ -627,7 +628,7 @@ result = ProofVerifyWithNym(PK,
                             ph,
                             pseudonym,
                             context_id,
-                            length_nym_vector,
+                            length_nym_secrets,
                             issuer_known_messages_no,
                             disclosed_messages,
                             message_disclosures)
@@ -646,7 +647,7 @@ Inputs:
                  string ("").
 - pseudonym (REQUIRED), the pseudonym (element of group G1).
 - context_id (REQUIRED), an octet string.
-- length_nym_vector (**REQUIRED**), integer.
+- length_nym_secrets (**REQUIRED**), integer.
 - issuer_known_messages_no (OPTIONAL), a non-negative integer. If not
                                        supplied, it defaults to 0.
 - disclosed_messages (OPTIONAL), a vector of objects of the form
@@ -661,8 +662,7 @@ Inputs:
 
 Parameters:
 
-- api_id (**OPTIONAL**), octet string. If not supplied it defaults to the
-                     empty octet string ("").
+- api_id, the interface identifier.
 - (octet_point_length, octet_scalar_length), defined by the ciphersuite.
 
 Outputs:
@@ -678,7 +678,7 @@ Deserialization:
                            / octet_scalar_length
 3. proof_msgs_no = undisclosed_msgs_no + length(disclosed_messages)
 4. if proof_msgs_no == 0, return INVALID
-5. total_msgs_no = proof_msgs_no - 1 - length_nym_vector
+5. total_msgs_no = proof_msgs_no - 1 - length_nym_secrets
 6. if issuer_known_messages_no > total_msgs_no, return INVALID
 7. if length(message_disclosures) != total_msgs_no, return INVALID
 8. if the keys of message_disclosures are not exactly the integers
@@ -705,7 +705,7 @@ Procedure:
 1. generators = BBS.create_generators(
                                   issuer_known_messages_no + 1, api_id)
 2. blind_generators = BBS.create_generators(
-      total_msgs_no - issuer_known_messages_no + length_nym_vector + 1,
+      total_msgs_no - issuer_known_messages_no + length_nym_secrets + 1,
       "BLIND_" || api_id)
 
 3. message_scalars = messages_to_scalars(disclosed_messages, api_id)
@@ -714,7 +714,7 @@ Procedure:
                                     proof,
                                     pseudonym,
                                     context_id,
-                                    length_nym_vector,
+                                    length_nym_secrets,
                                     generators.append(blind_generators),
                                     header,
                                     ph,
@@ -895,7 +895,7 @@ result = CoreProofVerifyWithNym(PK,
                                 proof,
                                 pseudonym,
                                 context_id,
-                                length_nym_vector,
+                                length_nym_secrets,
                                 generators,
                                 header,
                                 ph,
@@ -915,7 +915,7 @@ Inputs:
                         operation.
 - context_id (REQUIRED), an octet string, representing the unique proof
                          Verifier identifier.
-- length_nym_vector (REQUIRED), the length of the nym secrets vector
+- length_nym_secrets (REQUIRED), the length of the nym secrets vector
                                 from the Prover.
 - generators (REQUIRED), vector of pseudo-random points in G1.
 - header (OPTIONAL), an optional octet string containing context and
@@ -977,12 +977,12 @@ Deserialization:
 17. if disclosed_indexes and commitment_indexes are not disjoint,
     return INVALID
 
-18. if length_nym_vector < 1 or length_nym_vector > U, return INVALID
+18. if length_nym_secrets < 1 or length_nym_secrets > U, return INVALID
 
-// The nym_secrets occupy the last length_nym_vector positions and
+// The nym_secrets occupy the last length_nym_secrets positions and
 // must be neither disclosed nor committed.
 19. if any i in disclosed_indexes or in commitment_indexes has
-    i >= L - length_nym_vector, return INVALID
+    i >= L - length_nym_secrets, return INVALID
 
 
 20. undisclosed_indexes = (0, 1, ..., L - 1) \ disclosed_indexes
@@ -993,7 +993,7 @@ Deserialization:
 
 Procedure:
 
-1. combined_header = header || I2OSP(length_nym_vector, 8)
+1. combined_header = header || I2OSP(length_nym_secrets, 8)
 2. init_res = BBS.ProofVerifyInit(PK,
                                   bbs_proof_res,
                                   generators,
@@ -1015,7 +1015,7 @@ Procedure:
 9. pseudonym_init_res = PseudonymProofVerifyInit(
                                         pseudonym,
                                         context_id,
-                                        hats[-length_nym_vector],
+                                        hats[-length_nym_secrets],
                                         cp)
 10. if pseudonym_init_res is INVALID, return INVALID
 
