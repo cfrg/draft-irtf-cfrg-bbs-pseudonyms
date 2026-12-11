@@ -343,8 +343,9 @@ Typically the signer_nym_entropy will be a fresh random scalar, however in the c
 "reissue" of a signature for a prover who wants to keep their same pseudonymous identity this value can be reused for the same prover if desired.
 
 ```
-BlindSignWithNym(SK, PK, commitment_with_proof, length_nym_secrets,
-                 signer_nym_entropy, header, messages)
+blind_sig = BlindSignWithNym(SK, PK, commitment_with_proof,
+                             length_nym_secrets, signer_nym_entropy,
+                             header, messages)
 
 Inputs:
 
@@ -365,6 +366,14 @@ Inputs:
                     the set ["HASH", "RAW"], and value the raw
                     individual message octets. If not supplied, it
                     defaults to the empty array ("()").
+
+Parameters:
+
+- api_id, the interface identifier.
+
+Outputs:
+
+- blind_sig, a blind signature encoded as an octet string; or INVALID.
 
 Deserialization:
 
@@ -404,17 +413,17 @@ Procedure:
 
 ### Verification and Finalization
 
-The following operation both verifies the generated blind signature, as well as calculating and returning the final `nym_secret`, used to calculate the pseudonym value during proof generation.
+The following operation both verifies the generated blind signature, as well as calculating and returning the final `nym_secrets`, used to calculate the pseudonym value during proof generation.
 
 ```
-nym_secret = VerifyFinalizeWithNym(PK,
-                                   signature,
-                                   header,
-                                   messages,
-                                   blind_messages,
-                                   prover_nyms,
-                                   signer_nym_entropy,
-                                   secret_prover_blind)
+nym_secrets = VerifyFinalizeWithNym(PK,
+                                    signature,
+                                    header,
+                                    messages,
+                                    blind_messages,
+                                    prover_nyms,
+                                    signer_nym_entropy,
+                                    secret_prover_blind)
 
 Inputs:
 
@@ -440,6 +449,10 @@ Inputs:
                                  defaults to the zero scalar (0).
 - secret_prover_blind (**OPTIONAL**), a scalar value. If not supplied it
                                   defaults to zero "0".
+
+Parameters:
+
+- api_id, the interface identifier.
 
 Outputs:
 
@@ -478,8 +491,8 @@ Procedure:
                         combined_header,
                         proof_scalars, api_id)
 
-7. if res is INVALID, return INVALID
-8. return nym_secrets
+11. if res is INVALID, return INVALID
+12. return nym_secrets
 ```
 
 ## Proof Generation with Pseudonym
@@ -687,28 +700,28 @@ Deserialization:
    0..total_msgs_no - 1, return INVALID
 5. if any value in message_disclosures is not one of DISCLOSE,
    HIDE, or COMMIT, return INVALID
-
-10. let disclosed_indexes be the integers i in 0..total_msgs_no - 1 so
+6. let disclosed_indexes be the integers i in 0..total_msgs_no - 1 so
    that message_disclosures[i] = DISCLOSE, in
    ascending order.
-11. let commitment_indexes be the integers i in 0..total_msgs_no - 1 so
+7. let commitment_indexes be the integers i in 0..total_msgs_no - 1 so
    that message_disclosures[i] = COMMIT, in
    ascending order.
-12. if length(disclosed_indexes) != length(disclosed_messages),
+8. if length(disclosed_indexes) != length(disclosed_messages),
     return INVALID
-13. let proof_index(i) be i if i < issuer_known_messages_no,
+9. let proof_index(i) be i if i < issuer_known_messages_no,
     and i + 1 otherwise.
-14. proof_disclosed_indexes = (proof_index(i) for i in disclosed_indexes)
-15. proof_commitment_indexes = (proof_index(i) for i in commitment_indexes)
-16. N = length(proof_commitment_indexes)
-    U = total_msgs_no + 1 + length_nym_secrets
-        - length(proof_disclosed_indexes)
-17. if length(proof) != (3 + N) * octet_point_length
+10. proof_disclosed_indexes = (proof_index(i) for i in disclosed_indexes)
+11. proof_commitment_indexes = (proof_index(i) for i in commitment_indexes)
+12. N = length(proof_commitment_indexes)
+13. U = total_msgs_no + 1 + length_nym_secrets
+                                     - length(proof_disclosed_indexes)
+14. if length(proof) != (3 + N) * octet_point_length
                         + (4 + U + N) * octet_scalar_length,
     return INVALID
 
 // The exact length check above rejects a malformed proof before any
 // generators are created.
+
 Procedure:
 
 1. generators = BBS.create_generators(
@@ -779,9 +792,6 @@ The proof encodes `(Abar, Bbar, D, C_1, ..., C_N)` followed by the NARG string, 
 
 Inputs:
 
-- context_id (**REQUIRED**), an octet string identifying the pseudonym context.
-- length_nym_secrets (**REQUIRED**), the number of trailing pseudonym secrets.
-
 - PK (**REQUIRED**), an octet string of the form outputted by the SkToPk
                  operation.
 - signature (**REQUIRED**), an octet string of the form outputted by the
@@ -793,6 +803,7 @@ Inputs:
 - ph (OPTIONAL), an octet string containing the presentation_header. If
                  not supplied, it defaults to the empty octet
                  string ("").
+- context_id (**REQUIRED**), an octet string identifying the pseudonym context.
 - proof_scalars (OPTIONAL), a vector of signed scalars ending with the pseudonym secrets.
                        If not supplied, it defaults to the empty
                        array ("()").
@@ -804,6 +815,7 @@ Inputs:
                                  ascending order. Indexes of committed
                                  signed scalars. If not supplied, it defaults
                                  to the empty array ("()").
+- length_nym_secrets (**REQUIRED**), the number of trailing pseudonym secrets.
 - api_id (OPTIONAL), an octet string. If not supplied it defaults to the
                      empty octet string ("").
 
@@ -899,14 +911,13 @@ result = CoreProofVerifyWithNym(PK, proof, pseudonym, context_id,
 
 Inputs:
 
-- pseudonym (**REQUIRED**), a point in G1.
-- context_id (**REQUIRED**), the pseudonym context as an octet string.
-- length_nym_secrets (**REQUIRED**), the number of trailing pseudonym secrets.
-
 - PK (**REQUIRED**), an octet string of the form outputted by the SkToPk
                  operation.
 - proof (**REQUIRED**), an octet string of the form outputted by the
                         ProofGen operation.
+- pseudonym (**REQUIRED**), a point in G1.
+- context_id (**REQUIRED**), the pseudonym context as an octet string.
+- length_nym_secrets (**REQUIRED**), the number of trailing pseudonym secrets.
 - generators (**REQUIRED**), vector of pseudo-random points in G1.
 - header (OPTIONAL), an optional octet string containing context and
                      application specific information. If not supplied,
@@ -955,19 +966,19 @@ Deserialization:
 11. if disclosed_indexes and commitment_indexes are not disjoint,
     return INVALID
 12. U = L - R
-    V = length_nym_secrets
-    if V < 1 or V > U, return INVALID
-    if any i in disclosed_indexes or commitment_indexes has i >= L - V,
-      return INVALID
-    if pseudonym == Identity_G1 or pseudonym == BP1, return INVALID
-13. (i1, ..., iR) = disclosed_indexes
-14. (c1, ..., cN) = commitment_indexes
-15. (j1, ..., jU) = (0, 1, ..., L - 1) \ disclosed_indexes
-16. (msg_i1, ..., msg_iR) = disclosed_messages
-17. proof_res = Blind.octets_to_proof(proof, U, N)
-18. if proof_res is INVALID, return INVALID
-19. (Abar, Bbar, D, commitments, narg_string) = proof_res
-20. (C_1, ..., C_N) = commitments
+13. V = length_nym_secrets
+14. if V < 1 or V > U, return INVALID
+15. if any i in disclosed_indexes or commitment_indexes has i >= L - V,
+    return INVALID
+16. if pseudonym == Identity_G1 or pseudonym == BP1, return INVALID
+17. (i1, ..., iR) = disclosed_indexes
+18. (c1, ..., cN) = commitment_indexes
+19. (j1, ..., jU) = (0, 1, ..., L - 1) \ disclosed_indexes
+20. (msg_i1, ..., msg_iR) = disclosed_messages
+21. proof_res = Blind.octets_to_proof(proof, U, N)
+22. if proof_res is INVALID, return INVALID
+23. (Abar, Bbar, D, commitments, narg_string) = proof_res
+24. (C_1, ..., C_N) = commitments
 
 Procedure:
 
