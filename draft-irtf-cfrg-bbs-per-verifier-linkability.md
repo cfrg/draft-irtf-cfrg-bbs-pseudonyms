@@ -72,7 +72,7 @@ To bind a pseudonym to a BBS signature we have the *signer* utilized Blind BBS s
 
 As in [@?Lys00] we are concerned with the possibility of a dishonest user and hence require that the *`nym_secret`* = *`prover_nym`* + *`signer_nym_entropy`* be the sum of two parts where the *`prover_nym`* is a provers secret and only sent to the *signer* in a binding and hiding commitment. The *`signer_nym_entropy`* is "blindly added" in by the *signer* during the signing procedure and sent back to the *prover* along with the signature. Note the order of operations. The *prover* chooses their (random) *`prover_nym`* and commits to it. They then send the commitment along with a ZKP proof that the commitment is correctly calculated. The *signer* verifies the commitment to the *`prover_nym`* then generates the *`signer_nym_entropy`* and "blindly adds" it to the *`prover_nym`* during the signature process. Note that this can be done since we sign over the commitment and we know the generator for the commitment.
 
-This document will define new BBS Interfaces for use with pseudonyms, however it will not define new ciphersuites. Rather it will re-use the ciphersuites defined in [Section 6](https://www.ietf.org/archive/id/draft-irtf-cfrg-bbs-signatures-03.html#name-ciphersuites) of [@!I-D.irtf-cfrg-bbs-signatures]).
+This document will define new BBS Interfaces for use with pseudonyms, however it will not define new ciphersuites. Rather it will re-use the ciphersuites defined in [@!I-D.irtf-cfrg-bbs-signatures, section 7].
 
 ## Cryptographic Pseudonyms: A Short History
 
@@ -196,7 +196,7 @@ Identity\_G1, Identity\_G2, Identity\_GT
 : The identity element for the G1, G2, and GT subgroups respectively.
 
 hash\_to\_curve\_g1(ostr, dst) -> P
-: A cryptographic hash function that takes an arbitrary octet string as input and returns a point in G1, using the hash\_to\_curve operation defined in [@!I-D.irtf-cfrg-hash-to-curve] and the inputted dst as the domain separation tag for that operation (more specifically, the inputted dst will become the DST parameter for the hash\_to\_field operation, called by hash\_to\_curve).
+: A cryptographic hash function that takes an arbitrary octet string as input and returns a point in G1, using the hash\_to\_curve operation defined in [@!RFC9380] and the inputted dst as the domain separation tag for that operation (more specifically, the inputted dst will become the DST parameter for the hash\_to\_field operation, called by hash\_to\_curve).
 
 point\_to\_octets\_g1(P) -> ostr, point\_to\_octets\_g2(P) -> ostr
 : returns the canonical representation of the point P for the respective subgroup as an octet string. This operation is also known as serialization.
@@ -212,15 +212,20 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 This document makes use of various operations defined by the BBS Signature Scheme document [@!I-D.irtf-cfrg-bbs-signatures] and [@!I-D.irtf-cfrg-bbs-blind-signatures]. For clarity, whenever an operation will be used defined in [@!I-D.irtf-cfrg-bbs-signatures] or [@!I-D.irtf-cfrg-bbs-blind-signatures], it will be prefixed by "BBS." or "Blind." (e.g., "BBS.CoreVerify" etc.). More specifically, the operations used are the following:
 
-- `Blind.messages_to_scalars`: Refers to the `messages_to_scalars` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.1].
-- `Blind.CoreCommit`: Refers to the `CoreCommit` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 4.3.1].
-- `Blind.deserialize_and_validate_commit`: Refers to the `deserialize_and_validate_commit`  operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 4.1.2].
-- `Blind.B_calculate`: Refers to the `B_calculate` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.2].
-- `BBS.create_generators`: Refers to the `create_generators` operation defined in [@!I-D.irtf-cfrg-bbs-signatures, section 4.1.1].
-- `Blind.FinalizeBlindSign`: Refers to the `FinalizeBlindSign` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 4.3.3].
 - `BBS.CoreVerify`: Refers to the `CoreVerify` operation defined in [@!I-D.irtf-cfrg-bbs-signatures, section 3.6.2].
-- `Blind.proof_to_octets`: Refers to the `proof_to_octets` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.5.3].
-- `Blind.octets_to_proof`: Refers to the `octets_to_proof` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.5.4].
+- `BBS.create_generators`: Refers to the `create_generators` operation defined in [@!I-D.irtf-cfrg-bbs-signatures, section 4.1.1].
+- `BBS.calculate_random_scalars`: Refers to the `calculate_random_scalars` operation defined in [@!I-D.irtf-cfrg-bbs-signatures, section 4.2.1].
+- `BBS.hash_to_scalar`: Refers to the `hash_to_scalar` operation defined in [@!I-D.irtf-cfrg-bbs-signatures, section 4.2.2].
+- `BBS.calculate_domain`: Refers to the `calculate_domain` operation defined in [@!I-D.irtf-cfrg-bbs-signatures, section 4.2.3].
+- `BBS.octets_to_signature`: Refers to the `octets_to_signature` operation defined in [@!I-D.irtf-cfrg-bbs-signatures, section 4.2.5.3].
+- `BBS.octets_to_pubkey`: Refers to the `octets_to_pubkey` operation defined in [@!I-D.irtf-cfrg-bbs-signatures, section 4.2.5.6].
+- `Blind.deserialize_and_validate_commit`: Refers to the `deserialize_and_validate_commit` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.1.2].
+- `Blind.CoreCommit`: Refers to the `CoreCommit` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.3.3].
+- `Blind.FinalizeBlindSign`: Refers to the `FinalizeBlindSign` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.3.5].
+- `Blind.messages_to_scalars`: Refers to the `messages_to_scalars` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 6.1].
+- `Blind.B_calculate`: Refers to the `B_calculate` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 6.2].
+- `Blind.proof_to_octets`: Refers to the `proof_to_octets` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 6.3.3].
+- `Blind.octets_to_proof`: Refers to the `octets_to_proof` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 6.3.4].
 
 # Sigma Protocol Operations {#sigma-protocol-operations}
 
@@ -237,7 +242,7 @@ The Context Identifier (`context_id`) is an octet string that represents a speci
 
 ## Prover Pseudonym Secret
 
-The *Prover* pseudonym secret (`nym_secrets`) is a vector of one or more secret scalars used in the pseudonym calculation procedure of (#pseudonym-calculation-procedure). The *Prover* needs to keep this information secret as its name indicates. For a BBS signature that supports pseudonyms to be generated, the blind issuance procedure described in BBS Blind Signatures ([@!BlindBBS]) will be used, where the *Prover* will send a commitment to the `nym_secrets` vector to the *Signer*. The last value of the `nym_secrets` list will be updated with entropy chosen by the *Signer* (called `signer_nym_entropy`). This prevents malicious actors from re-using a stolen `nym_secrets` vector or *Prover* commitment.
+The *Prover* pseudonym secret (`nym_secrets`) is a vector of one or more secret scalars used in the pseudonym calculation procedure of (#pseudonym-calculation-procedure). The *Prover* needs to keep this information secret as its name indicates. For a BBS signature that supports pseudonyms to be generated, the blind issuance procedure described in BBS Blind Signatures ([@!I-D.irtf-cfrg-bbs-blind-signatures]) will be used, where the *Prover* will send a commitment to the `nym_secrets` vector to the *Signer*. The last value of the `nym_secrets` list will be updated with entropy chosen by the *Signer* (called `signer_nym_entropy`). This prevents malicious actors from re-using a stolen `nym_secrets` vector or *Prover* commitment.
 
 The *prover_nyms* is a a vector of prover secret scalars and is only sent to the *signer* in a binding and hiding commitment. The *signer_nym_entropy* is "blindly added" in by the *signer* during the signing procedure of (#blind-issuance) and sent back to the *prover* along with the signature.
 
@@ -245,9 +250,9 @@ The *prover_nyms* is a a vector of prover secret scalars and is only sent to the
 
 The *pseudonym* is a cryptographic value computed by the prover based on the `nym_secrets` and the `context_id`. At a high level this is computed as a function of the `context_id` and the `nym_secrets` value. See Section (#pseudonym-calculation-procedure) for details. The pseudonym is sent to a verifier along with the BBS proof.
 
-This document defines a pseudonym as point of the G1 group different from the Identity (`Identity_G1`) or the base point (`BP1`) of G1. A pseudonym remains constant for the same context, when combined with the same signature, but is unique (and unlinkable) across different contexts. In other words, when the Prover presents multiple BBS proofs with a pseudonym to a Verifier, the pseudonym value will be constant across those presentations, if the same `context_id` value is used. When presenting a BBS proof with a pseudonym to a different context, the pseudonym value will be different. Note that since pseudonyms are group points, their value will necessarily change if a different a ciphersuite with a different curve will be used. Serialization and deserialization of the pseudonym point **MUST** be done using the `point_to_octets_g1` and `octets_to_point_g1` defined by the BBS ciphersuite used (see [Section 6](https://www.ietf.org/archive/id/draft-irtf-cfrg-bbs-signatures-03.html#name-ciphersuites) of [@!I-D.irtf-cfrg-bbs-signatures]).
+This document defines a pseudonym as point of the G1 group different from the Identity (`Identity_G1`) or the base point (`BP1`) of G1. A pseudonym remains constant for the same context, when combined with the same signature, but is unique (and unlinkable) across different contexts. In other words, when the Prover presents multiple BBS proofs with a pseudonym to a Verifier, the pseudonym value will be constant across those presentations, if the same `context_id` value is used. When presenting a BBS proof with a pseudonym to a different context, the pseudonym value will be different. Note that since pseudonyms are group points, their value will necessarily change if a different a ciphersuite with a different curve will be used. Serialization and deserialization of the pseudonym point **MUST** be done using the `point_to_octets_g1` and `octets_to_point_g1` defined by the BBS ciphersuite used (see [@!I-D.irtf-cfrg-bbs-signatures, section 7]).
 
-This document specifies pseudonyms to be BBS Interface specific (see Section TBD of [@!I-D.irtf-cfrg-bbs-signatures] for the definition of the BBS Interface). It is outside the scope of this document to provide a procedure for "linking" the pseudonyms that are used by different Interfaces or that are based on different ciphersuites. An option is for the Prover to present both pseudonyms with the relevant BBS proofs to the Verifier, and upon validation of both, the Verifier to internally link the 2 pseudonyms together.
+This document specifies pseudonyms to be BBS Interface specific (see [@!I-D.irtf-cfrg-bbs-signatures, section 3.2] for the definition of the BBS Interface). It is outside the scope of this document to provide a procedure for "linking" the pseudonyms that are used by different Interfaces or that are based on different ciphersuites. An option is for the Prover to present both pseudonyms with the relevant BBS proofs to the Verifier, and upon validation of both, the Verifier to internally link the 2 pseudonyms together.
 
 # Pseudonym Calculation Procedure
 
@@ -276,7 +281,7 @@ To prevent forgeries in all cases all BBS messages are signed with the inclusion
 
 # BBS Pseudonym Interface
 
-The following section defines a BBS Interface that will make use of per-origin pseudonyms where the `nym_secrets` value is only known to the prover. The identifier of the Interface, api_id,  is defined as `ciphersuite_id || H2G_HM2S_PSEUDONYM_`, where `ciphersuite_id` the unique identifier of the BBS ciphersuite used, as is defined in [Section 6](https://www.ietf.org/archive/id/draft-irtf-cfrg-bbs-signatures-03.html#name-ciphersuites) of [@!I-D.irtf-cfrg-bbs-signatures]).
+The following section defines a BBS Interface that will make use of per-origin pseudonyms where the `nym_secrets` value is only known to the prover. The identifier of the Interface, api_id,  is defined as `ciphersuite_id || H2G_HM2S_PSEUDONYM_`, where `ciphersuite_id` the unique identifier of the BBS ciphersuite used, as defined in [@!I-D.irtf-cfrg-bbs-signatures, section 7].
 
 The prover create a `prover_nyms` value and keeps it secret. Only sending a commitment on the `prover_nyms`, with the corresponding proof of correctness, that the signer will use when creating the signature.
 
@@ -695,13 +700,15 @@ Deserialization:
     and i + 1 otherwise.
 14. proof_disclosed_indexes = (proof_index(i) for i in disclosed_indexes)
 15. proof_commitment_indexes = (proof_index(i) for i in commitment_indexes)
-16. if length(proof) < 3 * octet_point_length
-                    + (4 + length_nym_secrets) * octet_scalar_length,
+16. N = length(proof_commitment_indexes)
+    U = total_msgs_no + 1 + length_nym_secrets
+        - length(proof_disclosed_indexes)
+17. if length(proof) != (3 + N) * octet_point_length
+                        + (4 + U + N) * octet_scalar_length,
     return INVALID
 
-
-// The lower bound above limits generator allocation before proof parsing.
-// Exact framing and NARG lengths are checked by the core verifier.
+// The exact length check above rejects a malformed proof before any
+// generators are created.
 Procedure:
 
 1. generators = BBS.create_generators(
@@ -729,11 +736,11 @@ Procedure:
 
 # Core Operations
 
-Sigma notation and operations follow (#sigma-protocol-operations). Both core operations use the tag and ciphersuite of (#nym-fiat-shamir), and the commitment extension defined by [@!BlindBBS].
+Sigma notation and operations follow (#sigma-protocol-operations). Both core operations use the tag and ciphersuite of (#nym-fiat-shamir), and the commitment extension defined by [@!I-D.irtf-cfrg-bbs-blind-signatures].
 
 ## Proof Relation {#nym-proof-relation}
 
-The presentation relation `BbsProofWithPseudonym` is the AND composition of `BbsProofWithCommitments` from [@!BlindBBS] followed by the following relation, using the composition convention in the section "Specifying the relation" of [@!I-D.irtf-cfrg-sigma-protocols]:
+The presentation relation `BbsProofWithPseudonym` is the AND composition of `BbsProofWithCommitments` from [@!I-D.irtf-cfrg-bbs-blind-signatures] followed by the following relation, using the composition convention in the section "Specifying the relation" of [@!I-D.irtf-cfrg-sigma-protocols]:
 
 ```
 Relation PseudonymDerivation(z, OP, Pseudonym):
@@ -1002,7 +1009,7 @@ Assuming an honest issuer, to prevent sybil attacks by a malicious prover, we re
 
 # Ciphersuites
 
-This document does not define new BBS ciphersuites. Its ciphersuite defined in [Section 6](https://www.ietf.org/archive/id/draft-irtf-cfrg-bbs-signatures-03.html#name-ciphersuites) of [@!I-D.irtf-cfrg-bbs-signatures]) can be used to instantiate the operations of the described scheme.
+This document does not define new BBS ciphersuites. The ciphersuites defined in [@!I-D.irtf-cfrg-bbs-signatures, section 7] can be used to instantiate the operations of the described scheme. Both also use the `sigma-proofs_Shake128_BLS12381` Sigma ciphersuite (see (#sigma-protocol-operations)), so implementations of the BLS12-381-SHA-256 ciphersuite also need SHAKE128.
 
 # Test Vectors
 
@@ -3139,13 +3146,6 @@ TODO acknowledge.
  <front>
    <title>Recommendation for Random Number Generation Using Deterministic Random Bit Generators</title>
    <author><organization>NIST</organization></author>
- </front>
-</reference>
-
-<reference anchor="BlindBBS" target="https://datatracker.ietf.org/doc/draft-kalos-bbs-blind-signatures/">
- <front>
-   <title> Blind BBS Signatures</title>
-   <author><organization>IETF</organization></author>
  </front>
 </reference>
 
