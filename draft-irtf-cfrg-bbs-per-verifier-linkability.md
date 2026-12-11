@@ -222,6 +222,10 @@ This document makes use of various operations defined by the BBS Signature Schem
 - `Blind.proof_to_octets`: Refers to the `proof_to_octets` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.5.3].
 - `Blind.octets_to_proof`: Refers to the `octets_to_proof` operation defined in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.5.4].
 
+# Sigma Protocol Operations {#sigma-protocol-operations}
+
+The pseudonym proof is a Sigma protocol for linear relations [@!I-D.irtf-cfrg-sigma-protocols], made non-interactive with the Fiat-Shamir transformation of [@!I-D.irtf-cfrg-fiat-shamir], as in [@!I-D.irtf-cfrg-bbs-blind-signatures]. This document uses the Sigma protocol operations and definitions listed in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 4], namely `ValidateInstance`, `ProveCompact`, `VerifyCompact`, the relation notation and AND composition, and the definitions they rely on. It uses the same compact NARG string format and `sigma-proofs_Shake128_BLS12381` ciphersuite for both BBS ciphersuites, so implementations of the BLS12-381-SHA-256 ciphersuite also need SHAKE128. Like [@!I-D.irtf-cfrg-bbs-blind-signatures], this document is aligned with draft-irtf-cfrg-sigma-protocols-04 and draft-irtf-cfrg-fiat-shamir-04.
+
 
 # Key Concepts
 
@@ -725,7 +729,7 @@ Procedure:
 
 # Core Operations
 
-Sigma notation and operations follow [@!I-D.irtf-cfrg-sigma-protocols]. Both core operations use the tag and ciphersuite of (#nym-fiat-shamir), and the commitment extension defined by [@!BlindBBS].
+Sigma notation and operations follow (#sigma-protocol-operations). Both core operations use the tag and ciphersuite of (#nym-fiat-shamir), and the commitment extension defined by [@!BlindBBS].
 
 ## Proof Relation {#nym-proof-relation}
 
@@ -860,8 +864,7 @@ Procedure:
 14. z = BBS.hash_to_scalar(context_id, api_id || "VECT_NYM_SECRETS")
 15. pseudonym = OP * (proof_scalars[L-V] + z * proof_scalars[L-V+1]
                              + ... + z^(V-1) * proof_scalars[L-1])
-16. if pseudonym == Identity_G1 or pseudonym == Group.generator(),
-    return INVALID
+16. if pseudonym == Identity_G1 or pseudonym == BP1, return INVALID
 17. instance = BbsProofWithPseudonym(
                     domain, proof_scalars[i1], ..., proof_scalars[iR],
                     P1, Q_1, G_(i1+1), ..., G_(iR+1),
@@ -949,8 +952,7 @@ Deserialization:
     if V < 1 or V > U, return INVALID
     if any i in disclosed_indexes or commitment_indexes has i >= L - V,
       return INVALID
-    if pseudonym == Identity_G1 or pseudonym == Group.generator(),
-      return INVALID
+    if pseudonym == Identity_G1 or pseudonym == BP1, return INVALID
 13. (i1, ..., iR) = disclosed_indexes
 14. (c1, ..., cN) = commitment_indexes
 15. (j1, ..., jU) = (0, 1, ..., L - 1) \ disclosed_indexes
