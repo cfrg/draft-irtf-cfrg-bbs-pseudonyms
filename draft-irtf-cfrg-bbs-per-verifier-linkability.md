@@ -3173,7 +3173,7 @@ This document has no IANA actions.
 
 # Acknowledgments
 
-TODO acknowledge.
+The authors would like to thank Michele Orrù for moving the pseudonym proof of this document to the Sigma protocols of [@!I-D.irtf-cfrg-sigma-protocols], and for the accompanying specification fixes and test vectors.
 
 # Document History
 
@@ -3206,6 +3206,18 @@ TODO acknowledge.
 -05
 
 * Update cross references to other BBS documents.
+
+-06
+
+* Use compact Sigma proofs ([@!I-D.irtf-cfrg-sigma-protocols]) for the pseudonym proof, composing the pseudonym relation with the Blind BBS presentation relation.
+* Add a section on the Sigma protocol and Fiat-Shamir operations used, referring to Blind BBS.
+* Make api_id use consistent, and standardize and bind the number of nym secrets.
+* Pass commitment inputs in Blind BBS order, and specify flat scalar vectors and the domain separation of the pseudonym calculation.
+* Require at least one committed nym secret at issuance, and default omitted disclosure vectors to HIDE.
+* ProofVerifyWithNym checks the exact proof length.
+* Update references to the BBS, Blind BBS and hash-to-curve documents.
+* Update all test vectors for the Sigma proofs; show OP, and the commitment each signature test vector uses.
+* Editorial fixes.
 
 
 <reference anchor="BBS04" target="https://link.springer.com/chapter/10.1007/978-3-540-28628-8_3">
