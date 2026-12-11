@@ -1086,6 +1086,8 @@ dst = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit001.mockRngParameters.co
 #### {{ # $commitmentFixtures.bls12-381-sha-256.nymCommit001.caseName }}
 
 ```
+Commitment Label: nymCommit001
+
 blindMessages = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit001.blindMessages }}
 proverNyms = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit001.proverNyms }}
 proverBlind = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit001.proverBlind }}
@@ -1102,6 +1104,8 @@ commitmentWithProof = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit001.comm
 #### {{ # $commitmentFixtures.bls12-381-sha-256.nymCommit002.caseName }}
 
 ```
+Commitment Label: nymCommit002
+
 blindMessages = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit002.blindMessages }}
 proverNyms = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit002.proverNyms }}
 proverBlind = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit002.proverBlind }}
@@ -1118,6 +1122,8 @@ commitmentWithProof = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit002.comm
 #### {{ # $commitmentFixtures.bls12-381-sha-256.nymCommit003.caseName }}
 
 ```
+Commitment Label: nymCommit003
+
 blindMessages = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit003.blindMessages }}
 proverNyms = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit003.proverNyms }}
 proverBlind = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit003.proverBlind }}
@@ -1134,6 +1140,8 @@ commitmentWithProof = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit003.comm
 #### {{ # $commitmentFixtures.bls12-381-sha-256.nymCommit004.caseName }}
 
 ```
+Commitment Label: nymCommit004
+
 blindMessages = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit004.blindMessages }}
 proverNyms = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit004.proverNyms }}
 proverBlind = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit004.proverBlind }}
@@ -1149,8 +1157,12 @@ commitmentWithProof = {{ $commitmentFixtures.bls12-381-sha-256.nymCommit004.comm
 
 ### Signature with Nym
 
-The commitments are computed with the mocked random scalar
-parameters of the Commitment with Nym test vectors.
+In a signature test vector, the Commitment Label names the Commitment
+with Nym test vector whose `commitmentWithProof` (with its
+`proverBlind`) the signature uses. The last signature test vector
+instead computes its own commitment, with the mocked random scalar
+parameters of the Commitment with Nym test vectors and the `nonceTag`
+shown.
 
 #### {{ # $signatureFixtures.bls12-381-sha-256.nymSignature001.caseName }}
 
@@ -1166,6 +1178,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-sha-256.nymSignature001.blindMes
 
 proverNyms = {{ $signatureFixtures.bls12-381-sha-256.nymSignature001.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-sha-256.nymSignature001.proverBlind }}
+Commitment Label: nymCommit001
 commitmentWithProof = {{ $signatureFixtures.bls12-381-sha-256.nymSignature001.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-sha-256.nymSignature001.signer_nym_entropy }}
@@ -1193,6 +1206,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-sha-256.nymSignature002.blindMes
 
 proverNyms = {{ $signatureFixtures.bls12-381-sha-256.nymSignature002.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-sha-256.nymSignature002.proverBlind }}
+Commitment Label: nymCommit002
 commitmentWithProof = {{ $signatureFixtures.bls12-381-sha-256.nymSignature002.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-sha-256.nymSignature002.signer_nym_entropy }}
@@ -1220,6 +1234,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-sha-256.nymSignature003.blindMes
 
 proverNyms = {{ $signatureFixtures.bls12-381-sha-256.nymSignature003.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-sha-256.nymSignature003.proverBlind }}
+Commitment Label: nymCommit001
 commitmentWithProof = {{ $signatureFixtures.bls12-381-sha-256.nymSignature003.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-sha-256.nymSignature003.signer_nym_entropy }}
@@ -1247,6 +1262,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-sha-256.nymSignature004.blindMes
 
 proverNyms = {{ $signatureFixtures.bls12-381-sha-256.nymSignature004.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-sha-256.nymSignature004.proverBlind }}
+Commitment Label: nymCommit002
 commitmentWithProof = {{ $signatureFixtures.bls12-381-sha-256.nymSignature004.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-sha-256.nymSignature004.signer_nym_entropy }}
@@ -1274,6 +1290,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-sha-256.nymSignature005.blindMes
 
 proverNyms = {{ $signatureFixtures.bls12-381-sha-256.nymSignature005.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-sha-256.nymSignature005.proverBlind }}
+Commitment Label: nymCommit003
 commitmentWithProof = {{ $signatureFixtures.bls12-381-sha-256.nymSignature005.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-sha-256.nymSignature005.signer_nym_entropy }}
@@ -1301,6 +1318,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-sha-256.nymSignature006.blindMes
 
 proverNyms = {{ $signatureFixtures.bls12-381-sha-256.nymSignature006.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-sha-256.nymSignature006.proverBlind }}
+Commitment Label: nymCommit004
 commitmentWithProof = {{ $signatureFixtures.bls12-381-sha-256.nymSignature006.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-sha-256.nymSignature006.signer_nym_entropy }}
@@ -1328,6 +1346,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-sha-256.nymSignature007.blindMes
 
 proverNyms = {{ $signatureFixtures.bls12-381-sha-256.nymSignature007.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-sha-256.nymSignature007.proverBlind }}
+nonceTag = {{ $signatureFixtures.bls12-381-sha-256.nymSignature007.mockRngParameters.commit.nonceTag }}
 commitmentWithProof = {{ $signatureFixtures.bls12-381-sha-256.nymSignature007.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-sha-256.nymSignature007.signer_nym_entropy }}
@@ -1386,6 +1405,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof001.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof001.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof001.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof001.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof001.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof001.proof }}
@@ -1427,6 +1447,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof002.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof002.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof002.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof002.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof002.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof002.proof }}
@@ -1468,6 +1489,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof003.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof003.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof003.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof003.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof003.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof003.proof }}
@@ -1509,6 +1531,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof004.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof004.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof004.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof004.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof004.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof004.proof }}
@@ -1550,6 +1573,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof005.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof005.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof005.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof005.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof005.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof005.proof }}
@@ -1591,6 +1615,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof006.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof006.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof006.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof006.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof006.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof006.proof }}
@@ -1632,6 +1657,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof007.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof007.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof007.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof007.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof007.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof007.proof }}
@@ -1682,6 +1708,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-sha-256.nymProof008.add_zkp_info.
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof008.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof008.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof008.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof008.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof008.proof }}
@@ -1732,6 +1759,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-sha-256.nymProof009.add_zkp_info.
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof009.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof009.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof009.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof009.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof009.proof }}
@@ -1782,6 +1810,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-sha-256.nymProof010.add_zkp_info.
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof010.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof010.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof010.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof010.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof010.proof }}
@@ -1832,6 +1861,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-sha-256.nymProof011.add_zkp_info.
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof011.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof011.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof011.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof011.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof011.proof }}
@@ -1873,6 +1903,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof101.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof101.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof101.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof101.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof101.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof101.proof }}
@@ -1914,6 +1945,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof102.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof102.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof102.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof102.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof102.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof102.proof }}
@@ -1955,6 +1987,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof103.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof103.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof103.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof103.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof103.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof103.proof }}
@@ -1996,6 +2029,7 @@ challenge = {{ $proofFixtures.bls12-381-sha-256.nymProof104.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof104.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof104.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof104.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof104.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof104.proof }}
@@ -2046,6 +2080,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-sha-256.nymProof105.add_zkp_info.
 
 L = {{ $proofFixtures.bls12-381-sha-256.nymProof105.L }}
 
+OP = {{ $proofFixtures.bls12-381-sha-256.nymProof105.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-sha-256.nymProof105.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof105.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof105.proof }}
@@ -2118,6 +2153,8 @@ dst = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit001.mockRngParameters.
 #### {{ # $commitmentFixtures.bls12-381-shake-256.nymCommit001.caseName }}
 
 ```
+Commitment Label: nymCommit001
+
 blindMessages = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit001.blindMessages }}
 proverNyms = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit001.proverNyms }}
 proverBlind = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit001.proverBlind }}
@@ -2134,6 +2171,8 @@ commitmentWithProof = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit001.co
 #### {{ # $commitmentFixtures.bls12-381-shake-256.nymCommit002.caseName }}
 
 ```
+Commitment Label: nymCommit002
+
 blindMessages = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit002.blindMessages }}
 proverNyms = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit002.proverNyms }}
 proverBlind = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit002.proverBlind }}
@@ -2150,6 +2189,8 @@ commitmentWithProof = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit002.co
 #### {{ # $commitmentFixtures.bls12-381-shake-256.nymCommit003.caseName }}
 
 ```
+Commitment Label: nymCommit003
+
 blindMessages = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit003.blindMessages }}
 proverNyms = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit003.proverNyms }}
 proverBlind = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit003.proverBlind }}
@@ -2166,6 +2207,8 @@ commitmentWithProof = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit003.co
 #### {{ # $commitmentFixtures.bls12-381-shake-256.nymCommit004.caseName }}
 
 ```
+Commitment Label: nymCommit004
+
 blindMessages = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit004.blindMessages }}
 proverNyms = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit004.proverNyms }}
 proverBlind = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit004.proverBlind }}
@@ -2181,8 +2224,12 @@ commitmentWithProof = {{ $commitmentFixtures.bls12-381-shake-256.nymCommit004.co
 
 ### Signature with Nym
 
-The commitments are computed with the mocked random scalar
-parameters of the Commitment with Nym test vectors.
+In a signature test vector, the Commitment Label names the Commitment
+with Nym test vector whose `commitmentWithProof` (with its
+`proverBlind`) the signature uses. The last signature test vector
+instead computes its own commitment, with the mocked random scalar
+parameters of the Commitment with Nym test vectors and the `nonceTag`
+shown.
 
 #### {{ # $signatureFixtures.bls12-381-shake-256.nymSignature001.caseName }}
 
@@ -2198,6 +2245,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-shake-256.nymSignature001.blindM
 
 proverNyms = {{ $signatureFixtures.bls12-381-shake-256.nymSignature001.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-shake-256.nymSignature001.proverBlind }}
+Commitment Label: nymCommit001
 commitmentWithProof = {{ $signatureFixtures.bls12-381-shake-256.nymSignature001.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-shake-256.nymSignature001.signer_nym_entropy }}
@@ -2225,6 +2273,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-shake-256.nymSignature002.blindM
 
 proverNyms = {{ $signatureFixtures.bls12-381-shake-256.nymSignature002.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-shake-256.nymSignature002.proverBlind }}
+Commitment Label: nymCommit002
 commitmentWithProof = {{ $signatureFixtures.bls12-381-shake-256.nymSignature002.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-shake-256.nymSignature002.signer_nym_entropy }}
@@ -2252,6 +2301,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-shake-256.nymSignature003.blindM
 
 proverNyms = {{ $signatureFixtures.bls12-381-shake-256.nymSignature003.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-shake-256.nymSignature003.proverBlind }}
+Commitment Label: nymCommit001
 commitmentWithProof = {{ $signatureFixtures.bls12-381-shake-256.nymSignature003.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-shake-256.nymSignature003.signer_nym_entropy }}
@@ -2279,6 +2329,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-shake-256.nymSignature004.blindM
 
 proverNyms = {{ $signatureFixtures.bls12-381-shake-256.nymSignature004.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-shake-256.nymSignature004.proverBlind }}
+Commitment Label: nymCommit002
 commitmentWithProof = {{ $signatureFixtures.bls12-381-shake-256.nymSignature004.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-shake-256.nymSignature004.signer_nym_entropy }}
@@ -2306,6 +2357,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-shake-256.nymSignature005.blindM
 
 proverNyms = {{ $signatureFixtures.bls12-381-shake-256.nymSignature005.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-shake-256.nymSignature005.proverBlind }}
+Commitment Label: nymCommit003
 commitmentWithProof = {{ $signatureFixtures.bls12-381-shake-256.nymSignature005.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-shake-256.nymSignature005.signer_nym_entropy }}
@@ -2333,6 +2385,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-shake-256.nymSignature006.blindM
 
 proverNyms = {{ $signatureFixtures.bls12-381-shake-256.nymSignature006.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-shake-256.nymSignature006.proverBlind }}
+Commitment Label: nymCommit004
 commitmentWithProof = {{ $signatureFixtures.bls12-381-shake-256.nymSignature006.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-shake-256.nymSignature006.signer_nym_entropy }}
@@ -2360,6 +2413,7 @@ blindMessages = {{ $signatureFixtures.bls12-381-shake-256.nymSignature007.blindM
 
 proverNyms = {{ $signatureFixtures.bls12-381-shake-256.nymSignature007.proverNyms }}
 proverBlind = {{ $signatureFixtures.bls12-381-shake-256.nymSignature007.proverBlind }}
+nonceTag = {{ $signatureFixtures.bls12-381-shake-256.nymSignature007.mockRngParameters.commit.nonceTag }}
 commitmentWithProof = {{ $signatureFixtures.bls12-381-shake-256.nymSignature007.commitmentWithProof }}
 
 signer_nym_entropy = {{ $signatureFixtures.bls12-381-shake-256.nymSignature007.signer_nym_entropy }}
@@ -2418,6 +2472,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof001.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof001.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof001.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof001.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof001.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof001.proof }}
@@ -2459,6 +2514,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof002.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof002.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof002.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof002.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof002.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof002.proof }}
@@ -2500,6 +2556,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof003.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof003.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof003.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof003.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof003.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof003.proof }}
@@ -2541,6 +2598,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof004.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof004.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof004.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof004.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof004.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof004.proof }}
@@ -2582,6 +2640,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof005.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof005.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof005.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof005.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof005.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof005.proof }}
@@ -2623,6 +2682,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof006.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof006.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof006.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof006.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof006.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof006.proof }}
@@ -2664,6 +2724,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof007.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof007.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof007.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof007.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof007.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof007.proof }}
@@ -2714,6 +2775,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-shake-256.nymProof008.add_zkp_inf
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof008.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof008.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof008.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof008.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof008.proof }}
@@ -2764,6 +2826,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-shake-256.nymProof009.add_zkp_inf
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof009.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof009.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof009.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof009.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof009.proof }}
@@ -2814,6 +2877,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-shake-256.nymProof010.add_zkp_inf
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof010.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof010.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof010.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof010.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof010.proof }}
@@ -2864,6 +2928,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-shake-256.nymProof011.add_zkp_inf
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof011.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof011.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof011.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof011.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof011.proof }}
@@ -2905,6 +2970,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof101.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof101.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof101.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof101.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof101.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof101.proof }}
@@ -2946,6 +3012,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof102.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof102.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof102.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof102.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof102.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof102.proof }}
@@ -2987,6 +3054,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof103.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof103.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof103.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof103.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof103.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof103.proof }}
@@ -3028,6 +3096,7 @@ challenge = {{ $proofFixtures.bls12-381-shake-256.nymProof104.trace.challenge }}
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof104.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof104.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof104.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof104.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof104.proof }}
@@ -3078,6 +3147,7 @@ commitment_rands = {{ $proofFixtures.bls12-381-shake-256.nymProof105.add_zkp_inf
 
 L = {{ $proofFixtures.bls12-381-shake-256.nymProof105.L }}
 
+OP = {{ $proofFixtures.bls12-381-shake-256.nymProof105.trace.OP }}
 pseudonym = {{ $proofFixtures.bls12-381-shake-256.nymProof105.pseudonym }}
 nonceTag = {{ $proofFixtures.bls12-381-shake-256.nymProof105.mockRngParameters.proof.nonceTag }}
 proof = {{ $proofFixtures.bls12-381-shake-256.nymProof105.proof }}
