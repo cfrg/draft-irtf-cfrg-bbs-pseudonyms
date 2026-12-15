@@ -229,7 +229,7 @@ This document makes use of various operations defined by the BBS Signature Schem
 
 # Sigma Protocol Operations {#sigma-protocol-operations}
 
-The pseudonym proof is a Sigma protocol for linear relations [@!I-D.irtf-cfrg-sigma-protocols], made non-interactive with the Fiat-Shamir transformation of [@!I-D.irtf-cfrg-fiat-shamir], as in [@!I-D.irtf-cfrg-bbs-blind-signatures]. This document uses the Sigma protocol operations and definitions listed in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 4], namely `ValidateInstance`, `ProveCompact`, `VerifyCompact`, the relation notation and AND composition, and the definitions they rely on. It uses the same compact NARG string format and `sigma-proofs_Shake128_BLS12381` ciphersuite for both BBS ciphersuites, so implementations of the BLS12-381-SHA-256 ciphersuite also need SHAKE128. Like [@!I-D.irtf-cfrg-bbs-blind-signatures], this document is aligned with draft-irtf-cfrg-sigma-protocols-04 and draft-irtf-cfrg-fiat-shamir-04.
+The pseudonym proof is a Sigma protocol for linear relations [@!I-D.irtf-cfrg-sigma-protocols], made non-interactive with the Fiat-Shamir transformation of [@!I-D.irtf-cfrg-fiat-shamir], as in [@!I-D.irtf-cfrg-bbs-blind-signatures]. This document uses the Sigma protocol operations and definitions listed in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 4], namely `ValidateInstance`, `ProveCompact`, `VerifyCompact`, the relation notation and AND composition, and the definitions they rely on. It uses the same compact NARG string format and the `sigma-proofs_Shake128_BLS12381` ciphersuite, for both BBS ciphersuites of (#ciphersuites), so implementations of `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` also need SHAKE128. Like [@!I-D.irtf-cfrg-bbs-blind-signatures], this document is aligned with draft-irtf-cfrg-sigma-protocols-04 and draft-irtf-cfrg-fiat-shamir-04.
 
 
 # Key Concepts
@@ -250,7 +250,7 @@ The *prover_nyms* is a a vector of prover secret scalars and is only sent to the
 
 The *pseudonym* is a cryptographic value computed by the prover based on the `nym_secrets` and the `context_id`. At a high level this is computed as a function of the `context_id` and the `nym_secrets` value. See Section (#pseudonym-calculation-procedure) for details. The pseudonym is sent to a verifier along with the BBS proof.
 
-This document defines a pseudonym as point of the G1 group different from the Identity (`Identity_G1`) or the base point (`BP1`) of G1. A pseudonym remains constant for the same context, when combined with the same signature, but is unique (and unlinkable) across different contexts. In other words, when the Prover presents multiple BBS proofs with a pseudonym to a Verifier, the pseudonym value will be constant across those presentations, if the same `context_id` value is used. When presenting a BBS proof with a pseudonym to a different context, the pseudonym value will be different. Note that since pseudonyms are group points, their value will necessarily change if a different a ciphersuite with a different curve will be used. Serialization and deserialization of the pseudonym point **MUST** be done using the `point_to_octets_g1` and `octets_to_point_g1` defined by the BBS ciphersuite used (see [@!I-D.irtf-cfrg-bbs-signatures, section 7]).
+This document defines a pseudonym as point of the G1 group different from the Identity (`Identity_G1`) or the base point (`BP1`) of G1. A pseudonym remains constant for the same context, when combined with the same signature, but is unique (and unlinkable) across different contexts. In other words, when the Prover presents multiple BBS proofs with a pseudonym to a Verifier, the pseudonym value will be constant across those presentations, if the same `context_id` value is used. When presenting a BBS proof with a pseudonym to a different context, the pseudonym value will be different. Note that since pseudonyms are group points, their value will necessarily change if a different a ciphersuite with a different curve will be used. Serialization and deserialization of the pseudonym point **MUST** be done using the `point_to_octets_g1` and `octets_to_point_g1` defined by the BBS ciphersuite used (see [@!I-D.irtf-cfrg-bbs-blind-signatures, section 10]).
 
 This document specifies pseudonyms to be BBS Interface specific (see [@!I-D.irtf-cfrg-bbs-signatures, section 3.2] for the definition of the BBS Interface). It is outside the scope of this document to provide a procedure for "linking" the pseudonyms that are used by different Interfaces or that are based on different ciphersuites. An option is for the Prover to present both pseudonyms with the relevant BBS proofs to the Verifier, and upon validation of both, the Verifier to internally link the 2 pseudonyms together.
 
@@ -1030,9 +1030,7 @@ The signature randomizers (`r1`, `r2`), issuance blinding factor, and committed-
 
 To replay the retained BBS randomness, the test harness makes one call to the BBS mocked sampler with the recorded `count`, `SEED`, and `DST`; it does not restart the mocked sampler for each sampling call in the production algorithm. For a presentation this legacy batch contains `5 + U + 2*N` scalars: use entries `0` and `1` for `r1` and `r2`, and entries `[5+U, 5+U+N)` for `s_1, ..., s_N`. For issuance, the legacy batch contains `M + 2` scalars, where `M` includes all committed message scalars and any prover pseudonym secrets; use entry `0` as `secret_prover_blind`. The other legacy entries are unused. All Sigma nonces are drawn from the separate `nonceTag` stream. This adapter applies only to deterministic test-vector generation.
 
-## BLS12-381-SHA-256
-
-TODO: regenerate these vectors under `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` and rename this section. The values below were computed under `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_`.
+## BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_
 
 ### Generators
 
@@ -2099,9 +2097,7 @@ nonceTag = {{ $proofFixtures.bls12-381-sha-256.nymProof105.mockRngParameters.pro
 proof = {{ $proofFixtures.bls12-381-sha-256.nymProof105.proof }}
 ```
 
-## BLS12-381-SHAKE-256
-
-TODO: regenerate these vectors under `BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_SIGMA-SHAKE128_` and rename this section. The values below were computed under `BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_`.
+## BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_SIGMA-SHAKE128_
 
 ### Generators
 
@@ -3222,6 +3218,11 @@ The authors would like to thank Michele Orrù for moving the pseudonym proof of 
 * Update references to the BBS, Blind BBS and hash-to-curve documents.
 * Update all test vectors for the Sigma proofs; show OP, and the commitment each signature test vector uses.
 * Editorial fixes.
+
+-07
+
+* Use the two ciphersuites defined in [@!I-D.irtf-cfrg-bbs-blind-signatures], `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` and `BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_SIGMA-SHAKE128_`, instead of the ciphersuites of [@!I-D.irtf-cfrg-bbs-signatures].
+* Regenerate all test vectors for those ciphersuites.
 
 
 <reference anchor="BBS04" target="https://link.springer.com/chapter/10.1007/978-3-540-28628-8_3">

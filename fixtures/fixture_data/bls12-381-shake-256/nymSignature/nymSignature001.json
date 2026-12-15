@@ -3,8 +3,9 @@
   "mockRngParameters": {
     "SEED": "3.141592653589793238462643383279",
     "commit": {
-      "DST": "BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_H2G_HM2S_COMMIT_MOCK_RANDOM_SCALARS_DST_",
-      "count": 3
+      "DST": "BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_SIGMA-SHAKE128_H2G_HM2S_COMMIT_MOCK_RANDOM_SCALARS_DST_",
+      "count": 3,
+      "nonceTag": "TestDRNG-SIGMA-PROOFS-CMPT-sigma-proofs_Shake128_BLS12381-CommitmentProof-bls12-381-shake-256-nymCommit001"
     }
   },
   "signerKeyPair": {
@@ -18,17 +19,17 @@
     "6830ea571e9fca0194d9ebd5c571369d8b81655afe0bbb9c6f5efe934f699418"
   ],
   "signer_nym_entropy": "3d40961fce6c09eec24a371322732932503b458d7a4cf7891bdaa765b30027c5",
-  "commitmentWithProof": "990c1837a8af86843213e5b12fbfc962efcaf8fd0e5812a6237b91b00a47b5a34714a60b4c365f72b47a4d9b656dde4771fe1b9a5b75ec99de3fdddc54b71d817bc3f4af97fb82e04f9707551747302a70521080a058a2f9eb1772b09fc0da276aa3c6b7c60fa284ff44ded7c5e824d50a37dca880815daf5300d7a4a94a3b63d094c10b13f7b974ba8dcb3ce9955054",
-  "proverBlind": "643a0c0bc86a50e0d8c00bfe6c8debd85373597e1aef6cc912838bf7dc376e48",
+  "commitmentWithProof": "a246b34d8e9c2025436beef92460d1d4ff8285d284fbc3eda6014c18627280d9c484c46032bc72b06cee96bd24bf028b58646144b86cc74fc3d71fbbbea447175ebfe51ba5fbd77686d08f0b717cf344202c192328819125cec9412a816d538b9c0fe87ef1e40f4a8613a00f5447b70d2454ffe452fabf3b28a427b5f619a2a1fd16285ec6ad024c7ad7284b0b52268f",
+  "proverBlind": "38f833011801a57936a402e86b1ef8d112f4f68eb33b7bd74d354eee440835ff",
   "nym_secrets": [
     "3183d923c36e56a823ea4ae0de4287ca87ff06e5785a57268b39a5fa0269bbdc"
   ],
-  "signature": "8c184a9844d7220ac2d65ac2ea9319f8a9fbe56e59e58e8c89e4c095a2f2c63675c85aa04e368e2f2cd451af94558c390660c636807b1f74412310271761d398e7cb48719aaec0d21043cbdb94d45f2a",
+  "signature": "8914e30649efa1caf93f8169e5cd8c2134a65141af27a2932d2cf97826dc626b5cb6f7ee5390e435f8a85eb5bdb677cf6ba1f2cb2a8487c6d105ba9c7f89f3379cd391e12ad593e29bdad49f7b8d8be9",
   "result": {
     "valid": true
   },
   "trace": {
-    "B": "8d8c93a08cad41749cbd944e778027984498382efe5fd6a110ff9cc741ae65b1d5087d9bd0edffaefa492d8cffc1be3a",
-    "domain": "65f5322d0c1035ffcc8a93ded3cf56ab258257d5169d6cef81caab0cbebe5bc4"
+    "B": "8ef9bc3c8229c1d107599208730fa7153ba9f76a4ac08a2abd2cdac5db29acf44418f0d7040b2821a19ac8526f70a119",
+    "domain": "5281fb1bde11080161bcfdb66bf052585b4dafc5c8e5ea31fd455051366d2c5a"
   }
 }
