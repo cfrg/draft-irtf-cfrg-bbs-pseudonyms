@@ -72,7 +72,7 @@ To bind a pseudonym to a BBS signature we have the *signer* utilized Blind BBS s
 
 As in [@?Lys00] we are concerned with the possibility of a dishonest user and hence require that the *`nym_secret`* = *`prover_nym`* + *`signer_nym_entropy`* be the sum of two parts where the *`prover_nym`* is a provers secret and only sent to the *signer* in a binding and hiding commitment. The *`signer_nym_entropy`* is "blindly added" in by the *signer* during the signing procedure and sent back to the *prover* along with the signature. Note the order of operations. The *prover* chooses their (random) *`prover_nym`* and commits to it. They then send the commitment along with a ZKP proof that the commitment is correctly calculated. The *signer* verifies the commitment to the *`prover_nym`* then generates the *`signer_nym_entropy`* and "blindly adds" it to the *`prover_nym`* during the signature process. Note that this can be done since we sign over the commitment and we know the generator for the commitment.
 
-This document will define new BBS Interfaces for use with pseudonyms, however it will not define new ciphersuites. Rather it will re-use the ciphersuites defined in [@!I-D.irtf-cfrg-bbs-signatures, section 7].
+This document will define new BBS Interfaces for use with pseudonyms, however it will not define new ciphersuites. Rather it will re-use the ciphersuites defined in [@!I-D.irtf-cfrg-bbs-blind-signatures].
 
 ## Cryptographic Pseudonyms: A Short History
 
@@ -281,7 +281,7 @@ To prevent forgeries in all cases all BBS messages are signed with the inclusion
 
 # BBS Pseudonym Interface
 
-The following section defines a BBS Interface that will make use of per-origin pseudonyms where the `nym_secrets` value is only known to the prover. The identifier of the Interface, api_id,  is defined as `ciphersuite_id || H2G_HM2S_PSEUDONYM_`, where `ciphersuite_id` the unique identifier of the BBS ciphersuite used, as defined in [@!I-D.irtf-cfrg-bbs-signatures, section 7].
+The following section defines a BBS Interface that will make use of per-origin pseudonyms where the `nym_secrets` value is only known to the prover. The identifier of the Interface, api_id,  is defined as `ciphersuite_id || H2G_HM2S_PSEUDONYM_`, where `ciphersuite_id` the unique identifier of the BBS ciphersuite used, one of those defined in [@!I-D.irtf-cfrg-bbs-blind-signatures].
 
 The prover create a `prover_nyms` value and keeps it secret. Only sending a commitment on the `prover_nyms`, with the corresponding proof of correctness, that the signer will use when creating the signature.
 
@@ -1020,7 +1020,7 @@ Assuming an honest issuer, to prevent sybil attacks by a malicious prover, we re
 
 # Ciphersuites
 
-This document does not define new BBS ciphersuites. The ciphersuites defined in [@!I-D.irtf-cfrg-bbs-signatures, section 7] can be used to instantiate the operations of the described scheme. Both also use the `sigma-proofs_Shake128_BLS12381` Sigma ciphersuite (see (#sigma-protocol-operations)), so implementations of the BLS12-381-SHA-256 ciphersuite also need SHAKE128.
+This document does not define new BBS ciphersuites. It uses the two ciphersuites defined in [@!I-D.irtf-cfrg-bbs-blind-signatures], `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` and `BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_SIGMA-SHAKE128_`. Both use the `sigma-proofs_Shake128_BLS12381` Sigma ciphersuite (see (#sigma-protocol-operations)), so implementations of the `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` ciphersuite also need SHAKE128.
 
 # Test Vectors
 
@@ -1031,6 +1031,8 @@ The signature randomizers (`r1`, `r2`), issuance blinding factor, and committed-
 To replay the retained BBS randomness, the test harness makes one call to the BBS mocked sampler with the recorded `count`, `SEED`, and `DST`; it does not restart the mocked sampler for each sampling call in the production algorithm. For a presentation this legacy batch contains `5 + U + 2*N` scalars: use entries `0` and `1` for `r1` and `r2`, and entries `[5+U, 5+U+N)` for `s_1, ..., s_N`. For issuance, the legacy batch contains `M + 2` scalars, where `M` includes all committed message scalars and any prover pseudonym secrets; use entry `0` as `secret_prover_blind`. The other legacy entries are unused. All Sigma nonces are drawn from the separate `nonceTag` stream. This adapter applies only to deterministic test-vector generation.
 
 ## BLS12-381-SHA-256
+
+TODO: regenerate these vectors under `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` and rename this section. The values below were computed under `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_`.
 
 ### Generators
 
@@ -2098,6 +2100,8 @@ proof = {{ $proofFixtures.bls12-381-sha-256.nymProof105.proof }}
 ```
 
 ## BLS12-381-SHAKE-256
+
+TODO: regenerate these vectors under `BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_SIGMA-SHAKE128_` and rename this section. The values below were computed under `BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_`.
 
 ### Generators
 
